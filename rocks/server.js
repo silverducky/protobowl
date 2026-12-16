@@ -11,6 +11,20 @@ const reserved = new Set(['healthz', 'stream', 'action', 'bookmarks']);
 function validRoom(name) {
   return !!name && roomName.test(name) && !reserved.has(name);
 }
+function readSettings(cookies = '') {
+  const value = cookies.match(
+    /(?:^|; *)rockSettings=([^;]{1,4096})(?:;|$)/,
+  )?.[1];
+  if (!value) return {};
+  try {
+    const settings = JSON.parse(decodeURIComponent(value));
+    if (settings && typeof settings === 'object' && !Array.isArray(settings))
+      return settings;
+  } catch {
+    // An unreadable cookie must not prevent joining a room.
+  }
+  return {};
+}
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.svg': 'image/svg+xml',
@@ -168,7 +182,11 @@ function createServer(
           res.write('retry: 1500\n\n');
           ch.streams.set(res, id);
           if (!ch.game.online.has(id))
-            ch.game.join(id, unpack(req.headers.cookie));
+            ch.game.join(
+              id,
+              unpack(req.headers.cookie),
+              readSettings(req.headers.cookie),
+            );
           sync(ch);
           res.once('close', () => {
             ch.streams.delete(res);

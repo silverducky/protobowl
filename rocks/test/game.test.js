@@ -185,3 +185,27 @@ test('host switches, multiplayer buzzes and score reset preserve the played deck
   assert.equal(g.snapshot(a).roster.find((p) => p.me).points, 0);
   assert.equal(g.snapshot(a).remaining, 499);
 });
+
+test('a host can continue beyond a finished test without resetting the seen list', () => {
+  const g = makeGame();
+  const small = g.snapshot(a).catalog.find((t) => t.quantity === 2);
+  doAction(g, 'test', small.id);
+  doAction(g, 'nextAll');
+  assert.equal(g.phase, 'ready');
+  const played = [];
+  for (let i = 0; i < small.quantity; i++) {
+    doAction(g, 'next');
+    played.push(g.q.id);
+    doAction(g, 'skip');
+  }
+  assert.equal(g.counts()[topics[0]], 0);
+  g.join(b);
+  doAction(g, 'nextAll', '', b);
+  assert.equal(g.phase, 'result');
+  doAction(g, 'nextAll');
+  assert.equal(g.phase, 'read');
+  assert.equal(g.data.test, '');
+  assert.equal(g.data.topic, topics[0]);
+  assert.ok(!played.includes(g.q.id));
+  assert.equal(g.snapshot(a).remaining, bank.length - 3);
+});

@@ -7,6 +7,8 @@ Use **Copy Room Link** to invite others. After a question starts, you can still 
 * Press **Space** to start or buzz and **Enter** to answer.
 * Press **J**, **N** or **S** to skip or advance. **P** or **R** pauses or resumes. **/** or **C** opens chat.
 * Pick a category or one of the 31 tests between questions. Each player gets one attempt by default. The room host can enable multiple buzzes. Correct answers earn 10 points, and a miss costs 5. Other players can buzz after a miss.
+* When a filter runs out, **Next** continues with all unplayed questions. You can also select another test or category first.
+* Your browser saves your public nickname, played list and host preferences in first-party cookies for up to a year. Display options, sounds and bookmarks use local storage. Creating a room uses your defaults. Joining an existing room keeps its settings. Clear site data to remove the browser copies.
 * Skips and timeouts also remove the question. Filters share the same pool. Only an explicit practice reset starts a fresh deck.
 
 ## Run the fork

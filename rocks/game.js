@@ -42,6 +42,17 @@ const catalog = Object.entries(sources)
   .sort((a, b) => b.season - a.season || a.name.localeCompare(b.name));
 const guessTime = 12000,
   waitTime = 8000;
+function cleanText(value) {
+  return typeof value === 'string'
+    ? value
+        .replace(/[\x00-\x1F]/g, ' ')
+        .trim()
+        .slice(0, 100)
+    : '';
+}
+function displayName(value) {
+  return Array.from(cleanText(value)).slice(0, 22).join('');
+}
 function membership(state, id) {
   if (!state.players[id])
     state.players[id] = {
@@ -56,6 +67,7 @@ function membership(state, id) {
 class Game {
   constructor(storage, room, save = () => {}) {
     this.storage = storage;
+    this.newRoom = storage.rooms[room] == null;
     this.data = storage.rooms[room] ??= {
       seen: [],
       scores: {},
@@ -76,10 +88,26 @@ class Game {
     this.attempts = [];
     this.participants = new Set();
   }
-  join(id, remembered = []) {
+  join(id, remembered = [], settings = {}) {
     const returning = Object.hasOwn(this.storage.players, id);
     const player = membership(this.storage, id);
-    if (!returning) player.seen = remembered;
+    if (!returning) {
+      player.seen = remembered;
+      player.name = displayName(settings.name) || player.name;
+    }
+    // An empty room may already have settings from an earlier session.
+    if (this.newRoom) {
+      this.newRoom = false;
+      if (rates.includes(settings.speed)) this.data.speed = settings.speed;
+      if (topics.includes(settings.topic)) this.data.topic = settings.topic;
+      if (
+        typeof settings.test === 'string' &&
+        Object.hasOwn(sources, settings.test)
+      )
+        this.data.test = settings.test;
+      for (const key of ['allowPause', 'allowSkip', 'multiBuzz'])
+        if (typeof settings[key] === 'boolean') this.data[key] = settings[key];
+    }
     this.data.scores[id] ??= stats();
     this.online.add(id);
     if (this.active && !player.seen.includes(this.q.id)) {
@@ -207,18 +235,15 @@ class Game {
   act(id, msg, now = Date.now()) {
     if (!this.online.has(id)) return;
     this.tick(now);
-    const value =
-      typeof msg.value === 'string'
-        ? msg.value
-            .replace(/[\x00-\x1F]/g, ' ')
-            .trim()
-            .slice(0, 100)
-        : '';
-    if (msg.action === 'name' && value) {
-      this.storage.players[id].name = Array.from(value).slice(0, 22).join('');
-      this.save();
+    if (msg.action === 'name') {
+      const name = displayName(msg.value);
+      if (name) {
+        this.storage.players[id].name = name;
+        this.save();
+      }
       return;
     }
+    const value = cleanText(msg.value);
     if (msg.action === 'chat' && value) {
       this.chat.unshift({
         seq: ++this.chatSequence,
@@ -264,6 +289,17 @@ class Game {
         this.finish('skipped');
       else if (!this.active) {
         if (msg.action === 'next') this.next(now);
+        if (msg.action === 'nextAll') {
+          const seen = this.excluded;
+          if (
+            this.counts(seen)[this.data.topic] === 0 &&
+            bank.some((q) => !seen.has(q.id))
+          ) {
+            this.data.topic = topics[0];
+            this.data.test = '';
+            this.next(now);
+          }
+        }
         if (
           ['allowPause', 'allowSkip', 'multiBuzz'].includes(msg.action) &&
           ['true', 'false'].includes(value)

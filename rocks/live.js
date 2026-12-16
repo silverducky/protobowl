@@ -7,7 +7,10 @@ let state,
   me,
   stream,
   online = false,
-  pendingBuzz = false;
+  pendingBuzz = false,
+  queuedAnswer = null,
+  retryTimer,
+  retryDelay = 1500;
 const connected = () => online;
 const sock = null;
 const room = {
@@ -47,21 +50,44 @@ const prefs = {
   movingwindow: storage.get('rocksWindow', false),
   timer_hide: storage.get('rocksTimer', false),
 };
+function saveCookie(key, value) {
+  document.cookie =
+    key +
+    '=' +
+    value +
+    '; Path=/; SameSite=Lax; Max-Age=31536000' +
+    (location.protocol === 'https:' ? '; Secure' : '');
+}
+// Store only intentional edits. Visiting another host doesn't replace your defaults.
+function remember(changes) {
+  const cookie = document.cookie.match(/(?:^|; *)rockSettings=([^;]+)/)?.[1];
+  let saved = {};
+  if (cookie) {
+    try {
+      saved = JSON.parse(decodeURIComponent(cookie));
+    } catch {}
+  }
+  saveCookie(
+    'rockSettings',
+    encodeURIComponent(JSON.stringify({ ...saved, ...changes })),
+  );
+}
 const ding = new Audio('/sound/ding.wav');
 const status = $('<div class="alert alert-info rock-status" role="status">')
   .hide()
   .insertAfter('.buttonbar');
 let statusTimeout;
-function notice(text) {
+function notice(text, persistent = false) {
   status.text(text).show();
   clearTimeout(statusTimeout);
-  statusTimeout = setTimeout(() => status.hide(), 4500);
+  if (!persistent) statusTimeout = setTimeout(() => status.hide(), 4500);
 }
 async function send(action, value = '') {
   if (!online || !state) return;
   try {
     const result = await fetch('/action' + query, {
       method: 'POST',
+      signal: AbortSignal.timeout(10000),
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         action,
@@ -69,12 +95,25 @@ async function send(action, value = '') {
         serial: state.serial,
       }),
     });
+    if (result.status === 409) {
+      reconnect();
+      return;
+    }
     if (!result.ok) throw Error();
   } catch {
-    pendingBuzz = false;
-    if (action === 'buzz' || action === 'submit') setActionMode('');
+    if (action === 'buzz' || action === 'submit') {
+      pendingBuzz = false;
+      queuedAnswer = null;
+      if (!state.guessing) setActionMode('');
+    }
     notice('Could not reach the room. Please try again.');
   }
+}
+function editSetting(key, value) {
+  if (!online || !state || (key !== 'name' && (!state.host || state.current)))
+    return;
+  remember({ [key]: value });
+  send(key, value);
 }
 function roster() {
   const now = Date.now();
@@ -190,31 +229,43 @@ function settings() {
       state.host &&
       state.remaining < state.total,
   );
-  const canStart = state.counts[state.topic] > 0;
+  const canStart = state.remaining > 0;
   $('#start')
     .disable(!state.host || !canStart)
     .text(
       !state.host
         ? 'Waiting for host'
         : canStart
-          ? 'Start the Question'
+          ? state.counts[state.topic]
+            ? 'Start the Question'
+            : 'Start with all questions'
           : 'No questions left',
     );
-  if (canStart) status.hide();
-  if (!canStart && !state.current)
-    notice(
-      state.remaining
-        ? 'No questions left for this selection. Choose another category or test.'
-        : 'All questions played. Reset Practice in Settings to start again.',
-    );
+  status.hide();
+  if (!state.current) {
+    if (!state.host)
+      notice('Waiting for the room host to start the next question.', true);
+    else if (!canStart)
+      notice(
+        state.roster.length === 1
+          ? 'All questions played. Use Reset Practice in Settings to start again.'
+          : 'No unplayed questions remain for this group.',
+        true,
+      );
+    else if (!state.counts[state.topic])
+      notice(
+        'No more matches. Next will use all tests and categories. You can also change the filters in Settings.',
+        true,
+      );
+  }
   $(window).resize();
 }
 $('.categories').change(function () {
-  send('topic', this.value);
+  editSetting('topic', this.value);
   this.blur();
 });
 $('.difficulties').change(function () {
-  send('test', this.value);
+  editSetting('test', this.value);
   this.blur();
 });
 $('.speed')
@@ -222,7 +273,7 @@ $('.speed')
     this.title = this.value + ' wpm';
   })
   .change(function () {
-    send('speed', this.value);
+    editSetting('speed', Number(this.value));
     this.blur();
   });
 for (const [sel, key] of [
@@ -231,13 +282,13 @@ for (const [sel, key] of [
   ['.multibuzz', 'multiBuzz'],
 ])
   $(sel).change(function () {
-    send(key, this.checked);
+    editSetting(key, this.checked);
     this.blur();
   });
 $('#username')
   .attr('maxlength', 22)
   .on('change', function () {
-    if (this.value.trim()) send('name', this.value);
+    if (this.value.trim()) editSetting('name', this.value.trim());
     else this.value = me.name;
   })
   .keydown(function (e) {
@@ -256,8 +307,12 @@ $('.generate-name').click(() =>
 );
 $('#reset').click((e) => {
   e.preventDefault();
-  if (confirm('Clear your played questions, scores and history for this room?'))
+  if (
+    confirm('Clear your played questions, scores and history for this room?')
+  ) {
+    remember({ test: '', topic: 'All topics' });
     send('reset', 'confirm');
+  }
 });
 $('.reset-score button').click(() => {
   if (confirm('Reset your score and keep your played questions?'))
@@ -584,7 +639,13 @@ function frame(data) {
   renderTimer();
   $('.buzzbtn').disable(!state.canBuzz || pendingBuzz || !online);
   $('.pausebtn').disable(!a || state.watching || !state.allowPause || guessing);
-  $('.nextbtn').disable(!state.host || !!a || !state.counts[state.topic]);
+  // Both action bars follow the server phase, even on the last timer frame.
+  $('.nextbtn')
+    .toggle(!a)
+    .disable(!online || !state.host || !!a || !state.remaining);
+  $('.skipbtn')
+    .toggle(!!a)
+    .disable(!online || !a || state.watching || guessing || !state.allowSkip);
   if (!a) {
     $('.primary-bar,.aux-bar').css('width', '0%');
     $('.label.finished').toggle(state.phase === 'result');
@@ -594,51 +655,68 @@ function receive(ev) {
   const previous = state;
   state = JSON.parse(ev.data);
   online = true;
+  retryDelay = 1500;
   $('#slow,.offline-badge').hide();
   $('#cachestatus').text('Connected');
   if (state.played !== previous?.played)
-    document.cookie =
-      'strataPlayed=' +
-      state.played +
-      '; Path=/; SameSite=Lax; Max-Age=31536000' +
-      (location.protocol === 'https:' ? '; Secure' : '');
+    saveCookie('strataPlayed', state.played);
+  const oldName = me?.name;
   roster();
+  if (oldName !== me.name) remember({ name: me.name });
+  if (previous && previous.serial > state.serial) displayed = -1;
   renderRoom();
   settings();
-  pendingBuzz = false;
   if (state.guessing) {
+    pendingBuzz = false;
     if (!previous?.guessing && prefs.sounds) ding.play().catch(() => {});
-    if (actionMode !== 'guess') openInput('guess');
-  } else if (actionMode === 'guess') setActionMode('');
+    if (queuedAnswer !== null) {
+      send('submit', queuedAnswer);
+      queuedAnswer = null;
+    } else if (actionMode !== 'guess') openInput('guess');
+  } else if (
+    !pendingBuzz ||
+    state.phase !== 'read' ||
+    previous?.serial !== state.serial ||
+    !state.canBuzz
+  ) {
+    pendingBuzz = false;
+    queuedAnswer = null;
+    if (actionMode === 'guess') setActionMode('');
+  }
   frame(state);
 }
 function openInput(mode) {
   setActionMode(mode);
-  const input = $('.' + mode + '_input')
-    .val('')
-    .focus();
-  if (mobileLayout())
-    setTimeout(() => {
-      if (actionMode === mode) input.focus();
-    }, 90);
+  const input = $('.' + mode + '_input').val('')[0];
+  input.focus({ preventScroll: true });
+  if (input.getBoundingClientRect().bottom <= 0)
+    input.scrollIntoView({ block: 'nearest' });
 }
 function advance() {
-  if (!state || !online || state.watching) return;
+  if (!state || !online || state.watching || pendingBuzz) return;
   if (state.current) {
     if (state.allowSkip && state.phase !== 'answer') send('skip');
-  } else if (!state.host) return;
+  } else if (!state.host || !state.remaining) return;
   else if (state.counts[state.topic]) send('next');
-  else notice('No questions left. Change filters or reset practice.');
+  else {
+    remember({ test: '', topic: 'All topics' });
+    send('nextAll');
+  }
 }
 $('#history').on('click', '#start', advance);
-$('.skipbtn, .nextbtn').click(advance);
-$('.buzzbtn').click(() => {
-  if (state?.canBuzz && !pendingBuzz && online) {
-    pendingBuzz = true;
-    openInput('guess');
-    send('buzz');
-  }
+$('.skipbtn').click(() => {
+  if (state?.current) advance();
 });
+$('.nextbtn').click(() => {
+  if (!state?.current) advance();
+});
+function buzz() {
+  if (!state?.canBuzz || !online || pendingBuzz || actionMode) return;
+  pendingBuzz = true;
+  openInput('guess');
+  send('buzz');
+}
+$('.buzzbtn').click(buzz);
 $('.pausebtn').click(() => send('pause'));
 $('.chatbtn').click(() => {
   if (prefs.distraction)
@@ -648,38 +726,53 @@ $('.chatbtn').click(() => {
 $('.guess_form,.chat_form').submit(function (e) {
   e.preventDefault();
   const value = $(this).find('input').val().trim();
-  if (actionMode === 'guess') send('submit', value);
-  else if (actionMode === 'chat' && value) send('chat', value);
+  if (actionMode === 'guess') {
+    // A fast answer may arrive before the server confirms our buzz.
+    if (pendingBuzz) queuedAnswer = value;
+    else send('submit', value);
+    return;
+  }
+  if (actionMode === 'chat' && value) send('chat', value);
   setActionMode('');
 });
 $('.textbar-submit').click(function () {
   $(this).closest('form').submit();
 });
-$(document).keydown((e) => {
+document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && actionMode === 'chat') {
     setActionMode('');
     return;
   }
   if (
-    !online ||
+    savedRoom ||
+    e.isComposing ||
+    e.defaultPrevented ||
     e.target.closest('input,textarea,select,[contenteditable]') ||
-    (['Enter', ' '].includes(e.key) &&
-      e.target.closest('a,button:not([tabindex="-1"])')) ||
-    actionMode ||
     e.metaKey ||
     e.altKey ||
     e.ctrlKey ||
-    e.repeat ||
     $('.modal.in').length
   )
     return;
-  const key = e.key.toLowerCase();
+  const key =
+    e.code === 'Space' || e.key === 'Spacebar' ? ' ' : e.key.toLowerCase();
   if (
     ![' ', 'j', 'n', 's', 'p', 'r', '/', 'enter', 'c', 'b', 'k'].includes(key)
   )
     return;
+  if (key === 'enter' && e.target.closest('a,button:not([tabindex="-1"])'))
+    return;
+  if (
+    key === ' ' &&
+    e.target.closest('button:not([tabindex="-1"])') &&
+    !state?.current
+  )
+    return;
+  // Space on a focused link would otherwise page down. One physical press
+  // should fire once, including when held across a change of question.
   e.preventDefault();
-  if (key === ' ') state.current ? $('.buzzbtn').first().click() : advance();
+  if (!online || !state || e.repeat || actionMode) return;
+  if (key === ' ') state.current ? buzz() : advance();
   else if (['j', 'n', 's'].includes(key)) advance();
   else if (['p', 'r'].includes(key)) $('.pausebtn').first().click();
   else if (key === 'b') $('.bundle.active .bookmark').click();
@@ -699,26 +792,7 @@ if (savedRoom) {
   $('#whale input').on('input', showSaved);
   showSaved();
 } else {
-  stream = new EventSource('/stream' + query);
-  stream.addEventListener('state', receive);
-  stream.addEventListener('frame', (ev) => {
-    if (state) frame(JSON.parse(ev.data));
-  });
-  stream.onerror = () => {
-    online = false;
-    if (stream.readyState === EventSource.CLOSED) {
-      $('#slow').text(
-        'This room is unavailable. Reload to retry or choose New Room.',
-      );
-    }
-    $('#slow,.offline-badge').show();
-    $('#cachestatus').text(
-      stream.readyState === EventSource.CLOSED
-        ? 'Disconnected'
-        : 'Reconnecting',
-    );
-    $('.actionbar button,.mobile-actionbar button,#start').disable(true);
-  };
+  connect();
   async function latency() {
     const time = performance.now();
     try {
@@ -731,4 +805,25 @@ if (savedRoom) {
     } catch {}
   }
   latency();
+}
+
+function reconnect() {
+  stream.close();
+  online = false;
+  pendingBuzz = false;
+  queuedAnswer = null;
+  $('.actionbar button,.mobile-actionbar button,#start').disable(true);
+  $('#cachestatus').text('Reconnecting');
+  notice('Reconnecting to the room…', true);
+  clearTimeout(retryTimer);
+  retryTimer = setTimeout(connect, retryDelay);
+  retryDelay = Math.min(15000, retryDelay * 2);
+}
+function connect() {
+  stream = new EventSource('/stream' + query);
+  stream.addEventListener('state', receive);
+  stream.addEventListener('frame', (ev) => {
+    if (state && online) frame(JSON.parse(ev.data));
+  });
+  stream.onerror = reconnect;
 }
