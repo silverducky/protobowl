@@ -6,6 +6,11 @@ const { randomUUID } = require('node:crypto');
 const { Game } = require('./game');
 const { bank, photoDirectory } = require('./bank');
 const { unpack } = require('./progress');
+const roomName = /^[a-z0-9][a-z0-9_-]{0,39}$/;
+const reserved = new Set(['healthz', 'stream', 'action', 'bookmarks']);
+function validRoom(name) {
+  return !!name && roomName.test(name) && !reserved.has(name);
+}
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.svg': 'image/svg+xml',
@@ -136,13 +141,12 @@ function createServer(
       const secure =
         req.headers['x-forwarded-proto'] === 'https' ||
         process.env.RENDER === 'true';
-      const valid = /^[a-z0-9][a-z0-9_-]{0,39}$/;
       const id = req.headers.cookie?.match(
         /(?:^|; *)strata=([a-f0-9-]{36})(?:;|$)/,
       )?.[1];
       if (p === '/stream' || p === '/action') {
         const room = url.searchParams.get('room');
-        if (!id || !room || !valid.test(room)) return end(400);
+        if (!id || !validRoom(room)) return end(400);
         if (
           req.headers.origin &&
           new URL(req.headers.origin).host !== req.headers.host
@@ -213,7 +217,7 @@ function createServer(
         return end(302);
       }
       let file = assets.get(p);
-      if (!file && valid.test(p.slice(1))) {
+      if (!file && (p === '/bookmarks' || validRoom(p.slice(1)))) {
         if (!id)
           res.setHeader(
             'Set-Cookie',

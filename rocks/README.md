@@ -1,6 +1,8 @@
 # Rocks and Minerals
 
-[Play a new room](https://scioly-rocks-quiz.onrender.com/) or open the same room link on two devices. Anyone with the room link can join, see recent answers and chat. Use a nickname.
+[Play online](https://scioly-rocks-quiz.onrender.com/). Choose **New Room** on your phone or computer. Leave the name blank to create a random room, or enter a name and choose **Create or Join**. For example, “Quartz Club” opens the room named `quartz-club`. You can also paste a room link.
+
+Use **Copy Room Link** to invite others. After a question starts, you can still copy the link from the arrow beside **New Room**. Anyone who knows the same name or link can enter, see recent answers and chat. Use a nickname. The first player hosts. Room settings and scores are separate, while your played questions follow you across rooms in the same browser.
 
 * Press **Space** to start or buzz and **Enter** to answer.
 * Press **J**, **N** or **S** to skip or advance. **P** or **R** pauses or resumes. **/** or **C** opens chat.

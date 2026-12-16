@@ -263,13 +263,95 @@ $('.reset-score button').click(() => {
   if (confirm('Reset your score and keep your played questions?'))
     send('resetScore');
 });
+// A room is created by the first player to open its stream. Reusing its URL
+// joins that same room without overwriting anyone's score or question history.
+const dialog = $('#room-dialog');
+const roomInput = $('#room-input');
+const systemNames = new Set(['action', 'stream', 'healthz', 'bookmarks']);
+let randomName, opener;
+function roomChoice() {
+  let name = roomInput.val().trim();
+  if (!name) return { name: randomName, generated: true };
+  if (/^https?:\/\//i.test(name) || name.startsWith('/')) {
+    try {
+      const link = new URL(name, location.origin);
+      if (link.origin !== location.origin || link.username || link.password)
+        throw Error();
+      name = decodeURIComponent(link.pathname.slice(1).replace(/\/$/, ''));
+    } catch {
+      return { error: 'Use a room link from this site.' };
+    }
+  }
+  name = name.trim().toLowerCase().replace(/\s+/g, '-');
+  if (name.length > 40)
+    return { error: 'Choose a name up to 40 characters long.' };
+  if (!/^[a-z0-9][a-z0-9_-]*$/.test(name))
+    return {
+      error:
+        'Start with a letter or number. Use letters, numbers, spaces, hyphens or underscores.',
+    };
+  if (systemNames.has(name))
+    return { error: 'That name is reserved. Try another.' };
+  if (name === slug) return { error: 'You’re already in this room.' };
+  return { name };
+}
+function previewRoom() {
+  const choice = roomChoice();
+  $('#open-room')
+    .prop('disabled', !!choice.error)
+    .text(choice.generated ? 'Create Room' : 'Create or Join');
+  roomInput.attr('aria-invalid', String(!!choice.error));
+  $('#room-preview')
+    .toggleClass('text-error', !!choice.error)
+    .text(choice.error || location.origin + '/' + choice.name);
+  return choice;
+}
+$('.new-room').on('click', function (event) {
+  event.preventDefault();
+  opener = this;
+  const bytes = crypto.getRandomValues(new Uint8Array(6));
+  randomName =
+    'rocks-' +
+    Array.from(bytes, (n) => n.toString(16).padStart(2, '0')).join('');
+  roomInput.val('');
+  previewRoom();
+  dialog.modal('show');
+  roomInput.focus();
+});
+dialog.on('hidden', () => opener?.focus());
+roomInput.on('input', previewRoom);
+$('#room-form').submit((event) => {
+  event.preventDefault();
+  const choice = previewRoom();
+  if (choice.error) {
+    roomInput.focus();
+    return;
+  }
+  $('#open-room').prop('disabled', true);
+  try {
+    sessionStorage.setItem('openedRockRoom', choice.name);
+  } catch {}
+  location.assign('/' + choice.name);
+});
+try {
+  if (sessionStorage.getItem('openedRockRoom') === slug) {
+    sessionStorage.removeItem('openedRockRoom');
+    $('#room-invite').show();
+  }
+} catch {}
+if (savedRoom) $('.copy-room').parent('li').hide();
 $('.copy-room').click(async (e) => {
   e.preventDefault();
+  const url = location.origin + '/' + slug;
   try {
-    await navigator.clipboard.writeText(location.href);
-    notice('Room link copied.');
+    await navigator.clipboard.writeText(url);
+    const button = $('#room-invite:visible .copy-room');
+    if (button.length) {
+      button.text('Link copied!');
+      setTimeout(() => button.text('Copy Room Link'), 2000);
+    } else notice('Room link copied.');
   } catch {
-    prompt('Copy this room link', location.href);
+    prompt('Copy this room link', url);
   }
 });
 
@@ -410,6 +492,7 @@ function showSaved() {
 let displayed = -1,
   lastChat = 0;
 function renderRoom() {
+  if (state.current) $('#room-invite').hide();
   const latest = state.history[0];
   if (state.phase === 'ready' || (!state.current && !latest)) {
     if (displayed !== state.serial) {
@@ -596,7 +679,7 @@ $(document).keydown((e) => {
   else if (key === 'k') $('.bundle:not(.active):first .readout').slideToggle();
   else $('.chatbtn').first().click();
 });
-$('.room-name').text(slug);
+$('.room-name').text(slug).attr('title', slug);
 $('.chat_input,.guess_input').attr({ autocomplete: 'off', maxlength: 100 });
 $('#version').text(document.lastModified.split(' ')[0]);
 refreshPreferences();
@@ -616,8 +699,17 @@ if (savedRoom) {
   });
   stream.onerror = () => {
     online = false;
+    if (stream.readyState === EventSource.CLOSED) {
+      $('#slow').text(
+        'This room is unavailable. Reload to retry or choose New Room.',
+      );
+    }
     $('#slow,.offline-badge').show();
-    $('#cachestatus').text('Reconnecting');
+    $('#cachestatus').text(
+      stream.readyState === EventSource.CLOSED
+        ? 'Disconnected'
+        : 'Reconnecting',
+    );
     $('.actionbar button,.mobile-actionbar button,#start').disable(true);
   };
   async function latency() {

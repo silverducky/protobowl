@@ -50,14 +50,14 @@ html(lang="en")
 						img(src="#{static}img/icon-transparent.png")
 						span.room-name
 
-					div.pull-right
-						a.show-sidebar(href="#")
+					div.pull-right.room-controls
+						a.show-sidebar(href="#", aria-label="Room settings")
 							i.icon-list-alt
 
 
 						div.btn-group
-							a.btn.btn-primary.new-room(href="/") New Room
-							button.btn.btn-primary.dropdown-toggle(data-toggle="dropdown")
+							a.btn.btn-primary.new-room(href="#room-dialog", role="button", aria-haspopup="dialog") New Room
+							button.btn.btn-primary.dropdown-toggle(data-toggle="dropdown", aria-label="Room menu")
 								span.caret
 							ul.dropdown-menu.pull-right.recent-rooms
 
@@ -107,6 +107,20 @@ html(lang="en")
 						ul.nav.pull-right.hidden-phone
 							li
 								a(href="#", data-toggle="modal", href="#about") About
+
+		div#room-dialog.modal.hide(tabindex="-1", role="dialog", aria-modal="true", aria-labelledby="room-title")
+			form#room-form
+				div.modal-header
+					button.close(type="button", data-dismiss="modal", aria-label="Close") ×
+					h3#room-title New Room
+				div.modal-body
+					label(for="room-input") Room name
+					input#room-input.input-block-level(type="text", autocomplete="off", autocapitalize="none", spellcheck="false", aria-describedby="room-preview room-help", placeholder="Leave blank for a random room")
+					div#room-preview(aria-live="polite")
+					p#room-help Enter a name or paste a room link. People who use the same name play together. Anyone with the link can join.
+				div.modal-footer
+					button.btn(type="button", data-dismiss="modal") Cancel
+					button.btn.btn-primary#open-room(type="submit") Create Room
 
 		div.modal.hide.fade#about
 			div.modal-header
@@ -215,6 +229,12 @@ html(lang="en")
 								| <strong>Upgrade to a newer browser</strong> like <a href="https://www.google.com/intl/en/chrome/browser/">Google Chrome</a>,
 								| <a href="http://www.mozilla.org/en-US/firefox/new/">Mozilla Firefox</a>, or
 								| <a href="http://windows.microsoft.com/en-US/internet-explorer/download-ie">Internet Explorer 10</a> to access these features.
+
+					div#room-invite.alert.alert-info(style="display:none")
+						button.close(type="button", data-dismiss="alert", aria-label="Dismiss") ×
+						strong.room-name
+						| &#32;
+						a.copy-room(href="#") Copy Room Link
 
 					div#history
 						div.start-page

@@ -726,6 +726,7 @@ else
 	$('.show-touch').hide()
 
 $('.navbar').click (e) ->
+	return if $(e.target).closest('.room-controls .btn-group').length
 	if $('.show-sidebar').is(':visible')
 		$('.mobile-actionbar').toggleClass 'hidden', !$('.sidebar').is(':visible')
 		$('.sidebar').slideToggle(-> $('.sidebar').toggleClass('shown', $('.sidebar').is(':visible')).css('display', ''))

@@ -46,3 +46,58 @@ select.difficulties:focus {
     max-height: 68vh;
   }
 }
+
+#room-form {
+  margin: 0;
+}
+#room-preview,
+#room-invite {
+  overflow-wrap: anywhere;
+}
+#room-preview {
+  margin-bottom: 8px;
+  font-weight: bold;
+}
+#room-help {
+  margin-bottom: 0;
+}
+#room-invite .copy-room {
+  margin-left: 5px;
+  white-space: nowrap;
+}
+@media (max-width: 767px) {
+  .navbar .room-controls {
+    display: flex;
+    align-items: center;
+  }
+  .navbar-top .navbar-inner .room-controls .btn-group {
+    display: inline-block;
+    margin: 0 10px 0 0;
+  }
+  .room-controls .show-sidebar {
+    order: 2;
+  }
+  .room-controls .btn {
+    font-size: 13px;
+  }
+  .room-controls .new-room {
+    padding: 4px 9px;
+  }
+  .mobile-brand .room-name {
+    display: inline-block;
+    max-width: calc(100vw - 218px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #room-invite {
+    margin: 8px 10px;
+  }
+  #room-dialog {
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  #room-dialog .modal-body {
+    max-height: none;
+  }
+}

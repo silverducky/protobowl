@@ -27,9 +27,9 @@
       <div class="navbar-inner">
         <div class="container"><a href="/" class="brand"><span class="logo"><strong>Proto</strong>bowl</span><em style="font-size: small; margin-left: 5px" class="motto hidden-phone">doing one thing and doing it acceptably well</em></a>
           <div class="mobile-brand"><img src="/img/icon-transparent.png"><span class="room-name"></span></div>
-          <div class="pull-right"><a href="#" class="show-sidebar"><i class="icon-list-alt"></i></a>
-            <div class="btn-group"><a href="/" class="btn btn-primary new-room">New Room</a>
-              <button data-toggle="dropdown" class="btn btn-primary dropdown-toggle"><span class="caret"></span></button>
+          <div class="pull-right room-controls"><a href="#" aria-label="Room settings" class="show-sidebar"><i class="icon-list-alt"></i></a>
+            <div class="btn-group"><a href="#room-dialog" role="button" aria-haspopup="dialog" class="btn btn-primary new-room">New Room</a>
+              <button data-toggle="dropdown" aria-label="Room menu" class="btn btn-primary dropdown-toggle"><span class="caret"></span></button>
               <ul class="dropdown-menu pull-right recent-rooms">
                 <li><a href="#" class="copy-room">Copy Room Link</a></li>
                 <li><a tabindex="-1" href="/bookmarks">Bookmarks</a></li>
@@ -44,6 +44,24 @@
           </ul>
         </div>
       </div>
+    </div>
+    <div id="room-dialog" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="room-title" class="modal hide">
+      <form id="room-form">
+        <div class="modal-header">
+          <button type="button" data-dismiss="modal" aria-label="Close" class="close">×</button>
+          <h3 id="room-title">New Room</h3>
+        </div>
+        <div class="modal-body">
+          <label for="room-input">Room name</label>
+          <input id="room-input" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="room-preview room-help" placeholder="Leave blank for a random room" class="input-block-level">
+          <div id="room-preview" aria-live="polite"></div>
+          <p id="room-help">Enter a name or paste a room link. People who use the same name play together. Anyone with the link can join.</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" data-dismiss="modal" class="btn">Cancel</button>
+          <button id="open-room" type="submit" class="btn btn-primary">Create Room</button>
+        </div>
+      </form>
     </div>
     <div id="about" class="modal hide fade">
       <div class="modal-header">
@@ -107,6 +125,9 @@
                 <a href="http://www.mozilla.org/en-US/firefox/new/">Mozilla Firefox</a>, or
                 <a href="http://windows.microsoft.com/en-US/internet-explorer/download-ie">Internet Explorer 10</a> to access these features.</span>
             </div>
+          </div>
+          <div id="room-invite" style="display:none" class="alert alert-info">
+            <button type="button" data-dismiss="alert" aria-label="Dismiss" class="close">×</button><strong class="room-name"></strong>&#32;<a href="#" class="copy-room">Copy Room Link</a>
           </div>
           <div id="history">
             <div class="start-page">
@@ -274,7 +295,7 @@
               <tbody>
                 <tr>
                   <th>build date</th>
-                  <td id="version">Wed Dec 16 2026 13:11:50 GMT-0500 (Eastern Standard Time)</td>
+                  <td id="version">Wed Dec 16 2026 13:27:14 GMT-0500 (Eastern Standard Time)</td>
                 </tr>
                 <tr class="hidden-offline">
                   <th>latency</th>
