@@ -114,7 +114,7 @@ test('a browser deck survives a free service sleep without server files', async 
     }
     const first = await next();
     assert.equal(first.remaining, 1);
-    assert.equal(first.catalog.length, 31);
+    assert.equal(first.catalog.length, new Set(bank.map((q) => q.source)).size);
     const response = await fetch(origin + '/action?room=' + room, {
       method: 'POST',
       headers: { cookie, 'content-type': 'application/json', origin },
@@ -130,4 +130,17 @@ test('a browser deck survives a free service sleep without server files', async 
     server.closeAllConnections();
     await new Promise((resolve) => server.close(resolve));
   }
+});
+
+test('old 500-question cookies still exclude the original items after expansion', () => {
+  const { pack, unpack } = require('../progress');
+  const index = require('../bank/order.json');
+  const legacy = Buffer.alloc(63);
+  for (const position of [0, 87, 241, 499])
+    legacy[position >> 3] |= 1 << position % 8;
+  const original = unpack('strataPlayed=v1_' + legacy.toString('base64url'));
+  assert.deepEqual(original, ['isl-S1-A', index[87], index[241], index[499]]);
+  const all = pack(index);
+  assert.ok(all.length < 1024);
+  assert.deepEqual(unpack('strataPlayed=' + all), index);
 });

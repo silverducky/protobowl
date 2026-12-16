@@ -2,9 +2,44 @@
 const { bank, byId, grade, topics, sources, available } = require('./bank');
 const { randomInt, createHash } = require('node:crypto');
 const { pack } = require('./progress');
-function draw(seen, topic, test) {
-  const pool = available(seen, topic).filter((q) => !test || q.source === test);
-  return pool.length ? pool[randomInt(pool.length)] : null;
+// Keep the origin of every item explicit in the filter as well as the breadcrumb.
+function validSet(id) {
+  return (
+    typeof id === 'string' &&
+    (id === '' ||
+      id === '@tests' ||
+      id === '@practice' ||
+      Object.hasOwn(sources, id))
+  );
+}
+function matchesSet(source, filter) {
+  if (filter === '@tests') return !source.startsWith('rb');
+  if (filter === '@practice') return source.startsWith('rb');
+  return !filter || source === filter;
+}
+function draw(seen, topic, test, history) {
+  const pool = available(seen, topic).filter((q) => matchesSet(q.source, test));
+  if (!pool.length) return null;
+  // Space out related practice stations and answers without ever recycling a card.
+  const recent = history
+    .slice(0, 4)
+    .map((h) => byId.get(h.id))
+    .filter(Boolean);
+  let q = pool[randomInt(pool.length)];
+  for (let i = 0; i < 8 && pool.length > 1; i++) {
+    if (
+      !recent.some(
+        (r) =>
+          r.accepted[0] === q.accepted[0] ||
+          (r.source === q.source &&
+            r.source.startsWith('rb') &&
+            (!test || test === '@practice')),
+      )
+    )
+      break;
+    q = pool[randomInt(pool.length)];
+  }
+  return q;
 }
 const names = [
   'Jade',
@@ -36,10 +71,16 @@ const catalog = Object.entries(sources)
   .map(([id, s]) => ({
     id,
     name: s.name,
+    practice: id.startsWith('rb'),
     season: s.season,
     quantity: bank.filter((q) => q.source === id).length,
   }))
-  .sort((a, b) => b.season - a.season || a.name.localeCompare(b.name));
+  .sort(
+    (a, b) =>
+      Number(a.practice) - Number(b.practice) ||
+      b.season - a.season ||
+      a.name.localeCompare(b.name),
+  );
 const guessTime = 12000,
   waitTime = 8000;
 function cleanText(value) {
@@ -100,11 +141,7 @@ class Game {
       this.newRoom = false;
       if (rates.includes(settings.speed)) this.data.speed = settings.speed;
       if (topics.includes(settings.topic)) this.data.topic = settings.topic;
-      if (
-        typeof settings.test === 'string' &&
-        Object.hasOwn(sources, settings.test)
-      )
-        this.data.test = settings.test;
+      if (validSet(settings.test)) this.data.test = settings.test;
       for (const key of ['allowPause', 'allowSkip', 'multiBuzz'])
         if (typeof settings[key] === 'boolean') this.data[key] = settings[key];
     }
@@ -144,14 +181,19 @@ class Game {
   counts(seen = this.excluded) {
     const result = Object.fromEntries(topics.map((t) => [t, 0]));
     for (const q of bank)
-      if (!seen.has(q.id) && (!this.data.test || this.data.test === q.source)) {
+      if (!seen.has(q.id) && matchesSet(q.source, this.data.test)) {
         result[topics[0]]++;
         result[q.category]++;
       }
     return result;
   }
   next(now) {
-    const q = draw(this.excluded, this.data.topic, this.data.test);
+    const q = draw(
+      this.excluded,
+      this.data.topic,
+      this.data.test,
+      this.data.history,
+    );
     if (!q) return;
     this.q = q;
     this.data.serial++;
@@ -305,8 +347,7 @@ class Game {
           ['true', 'false'].includes(value)
         )
           this.data[msg.action] = value === 'true';
-        if (msg.action === 'test' && (!value || Object.hasOwn(sources, value)))
-          this.data.test = value;
+        if (msg.action === 'test' && validSet(value)) this.data.test = value;
         if (msg.action === 'topic' && topics.includes(value))
           this.data.topic = value;
         if (msg.action === 'speed' && rates.includes(Number(value)))

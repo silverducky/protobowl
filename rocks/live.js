@@ -209,15 +209,38 @@ function settings() {
     );
   categories.val(state.topic);
   const tests = $('.difficulties').empty().append(new Option('All', ''));
-  for (const t of state.catalog)
-    tests.append(
-      new Option(t.season + ' ' + t.name + ' (' + t.left + ')', t.id),
+  const groups = [
+    { label: 'Scioly tests', id: '@tests', practice: false },
+    { label: 'Practice variations', id: '@practice', practice: true },
+  ];
+  for (const group of groups) {
+    const sets = state.catalog.filter((t) => !!t.practice === group.practice);
+    if (!sets.length) continue;
+    const menu = $('<optgroup>').attr('label', group.label).appendTo(tests);
+    const remaining = sets.reduce((sum, t) => sum + t.left, 0);
+    menu.append(
+      new Option('All ' + group.label + ' (' + remaining + ')', group.id),
     );
+    for (const t of sets)
+      menu.append(
+        new Option(
+          (t.practice
+            ? t.name.replace(/^Practice · /, '')
+            : t.season + ' ' + t.name) +
+            ' (' +
+            t.left +
+            ')',
+          t.id,
+        ),
+      );
+  }
   tests
     .val(state.test)
     .attr(
       'title',
-      state.test ? tests.find(':selected').text() : 'All 31 tests',
+      state.test
+        ? tests.find(':selected').text()
+        : 'All Scioly tests and practice variations',
     );
   $('.multibuzz').prop('checked', state.multiBuzz);
   $('.allowskip').prop('checked', state.allowSkip);
@@ -451,7 +474,7 @@ function set_bookmark(id, on) {
 }
 function metadata(q) {
   return {
-    year: q.source.season,
+    year: q.source.name.startsWith('Practice · ') ? '' : q.source.season,
     tournament: q.source.name,
     difficulty: 'SciOly',
     category: q.category,

@@ -6,7 +6,7 @@ Use **Copy Room Link** to invite others. After a question starts, you can still 
 
 * Press **Space** to start or buzz and **Enter** to answer.
 * Press **J**, **N** or **S** to skip or advance. **P** or **R** pauses or resumes. **/** or **C** opens chat.
-* Pick a category or one of the 31 tests between questions. Each player gets one attempt by default. The room host can enable multiple buzzes. Correct answers earn 10 points, and a miss costs 5. Other players can buzz after a miss.
+* Between questions you can use the Test menu to choose **All Scioly tests** (1,118 questions), **All Practice variations** (3,882 questions) or a single set. Choose **All** to mix both. The Category menu narrows any selection. Each player gets one attempt by default. The room host can enable multiple buzzes. Correct answers earn 10 points, and a miss costs 5. Other players can buzz after a miss.
 * When a filter runs out, **Next** continues with all unplayed questions. You can also select another test or category first.
 * Your browser saves your public nickname, played list and host preferences in first-party cookies for up to a year. Display options, sounds and bookmarks use local storage. Creating a room uses your defaults. Joining an existing room keeps its settings. Clear site data to remove the browser copies.
 * Skips and timeouts also remove the question. Filters share the same pool. Only an explicit practice reset starts a fresh deck.
@@ -15,10 +15,10 @@ Use **Copy Room Link** to invite others. After a question starts, you can still 
 
 Use Node 22. Run **npm start** at the repository root and open [a local room](http://localhost:5566/). The Rocks and Minerals server uses built-in Node modules and does not require the older dependencies. Run **npm test** to check the bank and room logic.
 
-The single source of questions is [server/rocks.jsonl](../server/rocks.jsonl). Each entry contains the tournament, season, item, category, question and accepted answers. These short-answer adaptations cover seven seasons of the SciOly Test Bank. The original exams and answer keys are excluded. Keep the identifiers in [bank/order.json](bank/order.json) in their original order and append new IDs when expanding the deck.
+The single source of questions is [server/rocks.jsonl](../server/rocks.jsonl). Each entry contains the tournament, season, item, category, question and accepted answers. The [source list](SOURCES.md) distinguishes tournament adaptations from original variations. The 44 tests span seven seasons of the SciOly Test Bank. The prefix `rb` identifies practice sets. Their year indicates the practice edition. The original exams and answer keys are excluded. Keep the identifiers in [bank/order.json](bank/order.json) in their original order and append new IDs when expanding the deck.
 
 * [server/remote.js](../server/remote.js) implements the original question callbacks. That interface has a single shared played list. The web room additionally tracks each player and room separately.
-* **npm run export:rocks** generates a compatible offline question file from the same 500 entries.
+* **npm run export:rocks** generates a compatible offline question file from the same 5,000 entries.
 * Each of the 90 specimen items has a written identification clue. When ROCKS_PHOTOS points to the matching photo directory, that same ID displays the photo and its shorter prompt instead. The live deployment supplies the photos separately. No exam folders or Drive URLs are required to play.
 * The deployed server keeps room scores and chat in memory. A first-party cookie remembers played questions in the same browser after a restart. The local server saves progress in the ignored rocks/.state directory.
 

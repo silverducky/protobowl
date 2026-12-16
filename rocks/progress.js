@@ -2,9 +2,10 @@
 // Keep this order append-only so later question edits never reinterpret a saved deck.
 const index = require('./bank/order.json');
 const { byId } = require('./bank');
+const known = new Set(index);
 if (
-  new Set(index).size !== index.length ||
-  [...byId.keys()].some((id) => !index.includes(id))
+  known.size !== index.length ||
+  [...byId.keys()].some((id) => !known.has(id))
 )
   throw Error('Check bank/order.json before deploying');
 function pack(ids) {

@@ -14,7 +14,7 @@ function doAction(g, action, value = '', id = a, now = 1000) {
   g.act(id, { action, serial: g.data.serial, value }, now);
 }
 test('unique prompts, source references, linked photos and answer forms', () => {
-  assert.equal(bank.length, 500);
+  assert.equal(bank.length, 5000);
   assert.equal(bank.filter((q) => q.category === 'Specimen ID').length, 90);
   if (process.env.ROCKS_PHOTOS)
     assert.equal(bank.filter((q) => q.photo).length, 90);
@@ -23,7 +23,7 @@ test('unique prompts, source references, linked photos and answer forms', () => 
     bank.length,
   );
   assert.equal(new Set(bank.map((q) => q.id)).size, bank.length);
-  assert.equal(new Set(bank.map((q) => q.source)).size, 31);
+  assert.ok(new Set(bank.map((q) => q.source)).size > 31);
   for (const q of bank) {
     assert.ok(sources[q.source]?.name);
     assert.ok(q.ref && sources[q.source].season);
@@ -183,12 +183,14 @@ test('host switches, multiplayer buzzes and score reset preserve the played deck
   assert.equal(g.snapshot(a).roster.find((p) => p.me).points, 5);
   doAction(g, 'resetScore');
   assert.equal(g.snapshot(a).roster.find((p) => p.me).points, 0);
-  assert.equal(g.snapshot(a).remaining, 499);
+  assert.equal(g.snapshot(a).remaining, bank.length - 1);
 });
 
 test('a host can continue beyond a finished test without resetting the seen list', () => {
   const g = makeGame();
-  const small = g.snapshot(a).catalog.find((t) => t.quantity === 2);
+  const small = g
+    .snapshot(a)
+    .catalog.sort((x, y) => x.quantity - y.quantity)[0];
   doAction(g, 'test', small.id);
   doAction(g, 'nextAll');
   assert.equal(g.phase, 'ready');
@@ -207,5 +209,25 @@ test('a host can continue beyond a finished test without resetting the seen list
   assert.equal(g.data.test, '');
   assert.equal(g.data.topic, topics[0]);
   assert.ok(!played.includes(g.q.id));
-  assert.equal(g.snapshot(a).remaining, bank.length - 3);
+  assert.equal(g.snapshot(a).remaining, bank.length - small.quantity - 1);
+});
+
+test('tournament and practice collections work separately and share one played list', () => {
+  const g = makeGame();
+  let total = bank.length;
+  for (const subset of ['@tests', '@practice', '@tests', '@practice']) {
+    doAction(g, 'test', subset);
+    const state = g.snapshot(a);
+    assert.equal(state.test, subset);
+    assert.equal(
+      state.counts[topics[0]],
+      state.catalog
+        .filter((t) => t.practice === (subset === '@practice'))
+        .reduce((n, t) => n + t.left, 0),
+    );
+    doAction(g, 'next');
+    assert.equal(g.q.source.startsWith('rb'), subset === '@practice');
+    doAction(g, 'skip');
+    assert.equal(g.snapshot(a).remaining, --total);
+  }
 });

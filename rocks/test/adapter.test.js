@@ -4,10 +4,12 @@ const assert = require('node:assert/strict');
 const { openBank, records } = require('../../server/remote');
 const { offlinePackage } = require('../export-offline');
 const { bank } = require('../bank');
-test('original question callbacks draw all 500 and stop without repeating', () => {
+test('original question callbacks draw the full deck and stop without repeating', () => {
   const db = openBank(null);
   const ids = new Set();
-  db.count_questions('qb', 'HS', 'Science', (n) => assert.equal(n, 500));
+  db.count_questions('qb', 'HS', 'Science', (n) =>
+    assert.equal(n, bank.length),
+  );
   db.count_questions('qb', 'SciOly', { 'Specimen ID': 1, Properties: 0 }, (n) =>
     assert.equal(n, 90),
   );
@@ -15,7 +17,7 @@ test('original question callbacks draw all 500 and stop without repeating', () =
     assert.deepEqual(diff, ['SciOly']);
     assert.equal(topics.length, 8);
   });
-  for (let i = 0; i < 500; i++) {
+  for (let i = 0; i < bank.length; i++) {
     db.get_question('qb', '', i < 90 ? { 'Specimen ID': 1 } : '', (q) => {
       assert.ok(q && q.answer && q.question);
       assert.equal(q.round, 'Rocks and Minerals');
@@ -32,7 +34,7 @@ test('offline and live IDs cover exactly the same questions', () => {
   const data = JSON.parse(
     offlinePackage().slice('var QUESTION_DB = '.length, -2),
   );
-  assert.equal(data.qb.length, 500);
+  assert.equal(data.qb.length, bank.length);
   for (const [i, rec] of records.entries()) {
     assert.equal(rec.sourceId, bank[i].id);
     assert.equal(data.qb[i]._id.$oid, rec.qid);
