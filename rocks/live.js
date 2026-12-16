@@ -275,7 +275,14 @@ function roomChoice() {
   if (/^https?:\/\//i.test(name) || name.startsWith('/')) {
     try {
       const link = new URL(name, location.origin);
-      if (link.origin !== location.origin || link.username || link.password)
+      const legacyRoom =
+        location.origin === 'https://rockbowl.onrender.com' &&
+        link.origin === 'https://scioly-rocks-quiz.onrender.com';
+      if (
+        (link.origin !== location.origin && !legacyRoom) ||
+        link.username ||
+        link.password
+      )
         throw Error();
       name = decodeURIComponent(link.pathname.slice(1).replace(/\/$/, ''));
     } catch {

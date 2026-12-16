@@ -1,6 +1,6 @@
 # Rocks and Minerals
 
-[Play online](https://scioly-rocks-quiz.onrender.com/). Choose **New Room** on your phone or computer. Leave the name blank to create a random room, or enter a name and choose **Create or Join**. For example, “Quartz Club” opens the room named `quartz-club`. You can also paste a room link.
+[Play online](https://rockbowl.onrender.com/). Choose **New Room** on your phone or computer. Leave the name blank to create a random room, or enter a name and choose **Create or Join**. For example, “Quartz Club” opens the room named `quartz-club`. You can also paste a room link.
 
 Use **Copy Room Link** to invite others. After a question starts, you can still copy the link from the arrow beside **New Room**. Anyone who knows the same name or link can enter, see recent answers and chat. Use a nickname. The first player hosts. Room settings and scores are separate, while your played questions follow you across rooms in the same browser.
 

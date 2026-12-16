@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: scioly-rocks-quiz
+    name: rockbowl
     runtime: node
     plan: free
     branch: codex/rocks-and-minerals

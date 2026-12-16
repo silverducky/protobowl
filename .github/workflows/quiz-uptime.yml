@@ -25,7 +25,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          base='https://scioly-rocks-quiz.onrender.com'
+          base='https://rockbowl.onrender.com'
           get() {
             curl --fail --silent --show-error --connect-timeout 8 --max-time 35 "$base/$1"
           }

@@ -1,6 +1,6 @@
 # Protobowl · Rocks & Minerals
 
-**[Play online](https://scioly-rocks-quiz.onrender.com/)** · [Practice instructions](rocks/README.md) · [Question bank](server/rocks.jsonl)
+**[Play online](https://rockbowl.onrender.com/)** · [Practice instructions](rocks/README.md) · [Question bank](server/rocks.jsonl)
 
 This Science Olympiad fork has 500 Rocks & Minerals questions adapted from 31 tests. The live version includes 90 specimen photos. Choose a test or a category, or play the entire bank without repeats.
 
