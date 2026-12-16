@@ -4,6 +4,8 @@
 
 This Science Olympiad fork has 500 Rocks & Minerals questions adapted from 31 tests. The live version includes 90 specimen photos. Choose a test or a category, or play the entire bank without repeats.
 
+This fork uses the original Protobowl template, styles, icons and client renderers. The browser tab is titled Rockbowl.
+
 Run `npm start` with Node 22 to open the room server on port 5566. Run `npm test` to verify the deck, scoring and multiplayer behavior.
 
 ---

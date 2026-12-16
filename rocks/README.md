@@ -4,7 +4,7 @@
 
 * Press **Space** to start or buzz and **Enter** to answer.
 * Press **J**, **N** or **S** to skip or advance. **P** or **R** pauses or resumes. **/** or **C** opens chat.
-* Pick a category or one of the 31 tests between questions. Each player gets one attempt. Correct answers earn 10 points, and a miss costs 5. Other players can buzz after a miss.
+* Pick a category or one of the 31 tests between questions. Each player gets one attempt by default. The room host can enable multiple buzzes. Correct answers earn 10 points, and a miss costs 5. Other players can buzz after a miss.
 * Skips and timeouts also remove the question. Filters share the same pool. Only an explicit practice reset starts a fresh deck.
 
 ## Run the fork
@@ -18,4 +18,10 @@ The single source of questions is [server/rocks.jsonl](../server/rocks.jsonl). E
 * Each of the 90 specimen items has a written identification clue. When ROCKS_PHOTOS points to the matching photo directory, that same ID displays the photo and its shorter prompt instead. The live deployment supplies the photos separately. No exam folders or Drive URLs are required to play.
 * The deployed server keeps room scores and chat in memory. A first-party cookie remembers played questions in the same browser after a restart. The local server saves progress in the ignored rocks/.state directory.
 
-This is an independent Science Olympiad practice project based on [neotenic/protobowl](https://github.com/neotenic/protobowl). The rooms use their own client and server. The upstream client remains unchanged. See the original [license notice](../LICENSE). Credit for test materials and specimen photos belongs to their original authors.
+## Original client
+
+The room uses the [Protobowl](https://github.com/neotenic/protobowl) client from commit 300633f. Its Jade template, Bootstrap and Less styles, CoffeeScript timer, question cards, scoreboard and controls are compiled from the client directory. The page title is Rockbowl. The original Protobowl wordmark, favicon, touch icons and buzz sound are included. The local Font Awesome files come from the [stylesheet referenced by the upstream template](https://netdna.bootstrapcdn.com/font-awesome/3.1.1/css/font-awesome.css).
+
+The browser adapter in [live.js](live.js) connects that interface to the Rocks server. The test selector replaces the difficulty selector. The star saves a completed question on this device. The New Room menu has links to bookmarks and a copy-link action. Hosted accounts, administrative tools, the legacy offline database and third-party analytics are excluded.
+
+Use **npm run build:client** at the repository root after changing the client. This installs the pinned build tools in rocks/build and regenerates rocks/public. The server uses the generated files and requires no build dependencies. See the original [license notice](../LICENSE). Credit for test materials and specimen photos belongs to their original authors.

@@ -1,36 +1,29 @@
 doctype 5
 html(lang="en")
 	head
-		if offline
-			title Offline Protobowl
-		else if development
-			title Protobowl (dev)
-		else
-			title Protobowl 
-
+		title Rockbowl
 		meta(charset="utf-8")
 		meta(name="viewport", content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no")
 		meta(name="apple-mobile-web-app-capable", content="yes")
 
+		link(rel="icon", type="image/png", href="/favicon.ico")
 		link(rel="apple-touch-icon", href="#{static}img/touch-icon.png")
 
 		meta(name="keywords", content="protobowl,quizbowl,application,reader,academic,multiplayer,practice")
-		meta(name="description", content="A real time multiplayer quizbowl application")
+		meta(name="description", content="Rockbowl · Science Olympiad Rocks and Minerals multiplayer practice")
 		meta(http-equiv="X-UA-Compatible", content="IE=Edge")
-		meta(name="apple-mobile-web-app-title", content="Protobowl")
+		meta(name="apple-mobile-web-app-title", content="Rockbowl")
 
 		style
 			.navbar, .sidebar, .actionbar, #team_modal, .modal-footer, .modal-header { display: none; }
-		
+
 		if cache_breaker && !offline
 			link(rel='stylesheet', href='#{static}protobowl.css?#{Date.now()}')
 		else
 			link(rel='stylesheet', href='#{static}protobowl.css')
 
-		link(rel="stylesheet", href="//netdna.bootstrapcdn.com/font-awesome/3.1.1/css/font-awesome.css")
-
-		//if IE 7
-			link(rel='stylesheet', href='//netdna.bootstrapcdn.com/font-awesome/3.1.1/css/font-awesome-ie7.css')
+		link(rel="stylesheet", href="/icons.css")
+		link(rel="stylesheet", href="/minerals.css")
 
 	body
 		div.navbar.navbar-top
@@ -41,18 +34,18 @@ html(lang="en")
 					a.brand(href="/")
 						span.logo
 							strong Proto
-							| bowl 
+							| bowl
 						if development
 							span.label.label-important ALPHA
-							| 
-						em.motto.hidden-phone(style="font-size: small")
+							| &#32;
+						em.motto.hidden-phone(style="font-size: small; margin-left: 5px")
 							if offline
 								| doing one thing and doing it without internet
 							else if development
 								| doing one thing and not necessarily doing it acceptably well quite yet
 							else
 								| doing one thing and doing it acceptably well
-					
+
 					div.mobile-brand
 						img(src="#{static}img/icon-transparent.png")
 						span.room-name
@@ -61,27 +54,22 @@ html(lang="en")
 						a.show-sidebar(href="#")
 							i.icon-list-alt
 
-						
+
 						div.btn-group
-							a.btn.btn-primary.new-room(href="#new") New Room
+							a.btn.btn-primary.new-room(href="/") New Room
 							button.btn.btn-primary.dropdown-toggle(data-toggle="dropdown")
 								span.caret
 							ul.dropdown-menu.pull-right.recent-rooms
-								
-								li.show-auth
-									a(tabindex="-1", href="/private") Private Room
+
+								li
+									a.copy-room(href="#") Copy Room Link
 								li
 									a(tabindex="-1", href="/bookmarks") Bookmarks
 								li.divider
 								li
 									a(tabindex="-1", href="/lobby") lobby
 								li
-									a(tabindex="-1", href="/hsquizbowl") hsquizbowl
-								li
-									a(tabindex="-1", href="/msquizbowl") msquizbowl
-								li
-									a(tabindex="-1", href="/college") college
-
+									a(tabindex="-1", href="/practice") practice
 
 					if auth && !offline
 						ul.nav.pull-right#userinfo(role="navigation", style="display: none")
@@ -109,7 +97,7 @@ html(lang="en")
 										a(href="#about", data-toggle="modal") About
 									li.divider
 									li
-										a(href="#logout") 
+										a(href="#logout")
 											i.icon-signout
 											| Logout
 						//- ul.nav.pull-right#aboutlink
@@ -119,35 +107,28 @@ html(lang="en")
 						ul.nav.pull-right.hidden-phone
 							li
 								a(href="#", data-toggle="modal", href="#about") About
-			
+
 		div.modal.hide.fade#about
 			div.modal-header
 				button.close(type="button", data-dismiss="modal") ×
 				h3 About
 			div.modal-body
+				p This is a Science Olympiad Rocks &amp; Minerals fork of <a href="https://github.com/neotenic/protobowl" target="_blank" rel="noopener">Protobowl</a>.
+				p The bank contains 500 questions from 31 tests. Choose a test and category in Settings. Played questions stay out of your deck, even when skipped.
+				p Correct answers earn 10 points. Misses cost 5. Open the same room link to play together. Anyone with the link can join and see chat, so use a nickname.
+				p The first player controls the room. When alone, use Reset Practice to clear your played list.
 				p
-					| Protobowl is a real time multiplayer quizbowl application launched
-					| in late August 2012.
-				p				
-					| This was conceived some time around May 2012, but real development didn't 
-					| start until July. The name is a portmanteau of "prototype" and "quizbowl".
-				p 
-					| I implore you to contact <a href="mailto:info@protobowl.com">info@protobowl.com</a> with any and all questions, 
-					| comments or concerns, preferably those which relate to Protobowl.
-
-				if offline
-					p 
-						| (though you probably can't email me now if you're actually offline, but that's totally okay because I'll wait until you get back online)
+					a(href="https://github.com/silverducky/protobowl", target="_blank", rel="noopener") Source and credits
 			div.modal-footer
 				a.btn.btn-primary(href="#", data-dismiss="modal") Close
-		
+
 
 
 		div.mobile-actionbar.enabled
 			button.btn.chatbtn(title="Shortcut: / key", rel='tooltip', disabled, tabindex=-1)
 				i.icon-comment
 				| Chat
-			| 
+			| &#32;
 
 			button.btn.btn-danger.buzzbtn(title="Shortcut: space key", rel='tooltip', disabled, tabindex=-1)
 				i.icon-bell.icon-white
@@ -156,22 +137,22 @@ html(lang="en")
 			div.aux
 				button.btn.btn-info.skipbtn(title="Shortcut: s key", rel='tooltip', disabled, tabindex=-1)
 					| Skip
-				| 
+				| &#32;
 				button.btn.btn-info.nextbtn(title="Shortcut: j key", rel='tooltip', disabled, style="display:none", tabindex=-1)
 					| Next
-				| 
+				| &#32;
 
-				button.btn.btn-warning.pausebtn(title="Shortcut: p key", rel='tooltip', disabled, tabindex=-1) 
+				button.btn.btn-warning.pausebtn(title="Shortcut: p key", rel='tooltip', disabled, tabindex=-1)
 					span.pause
 						i.icon-pause.visible-phone(style="margin-right:0")
 						span.hidden-phone Pause
 					span.resume(style="display:none")
 						i.icon-play.visible-phone(style="margin-right:0")
 						span.hidden-phone Resume
-			
-		
-			
-			
+
+
+
+
 		div.container
 			div.row
 				div.span9.mainview
@@ -182,24 +163,24 @@ html(lang="en")
 									button.btn.chatbtn(title="Shortcut: / key", rel='tooltip', disabled, tabindex=-1)
 										i.icon-comment
 										| Chat
-									| 
+									| &#32;
 									button.btn.btn-info.skipbtn(title="Shortcut: s key", rel='tooltip', disabled, tabindex=-1)
 										| Skip
-									| 
+									| &#32;
 									button.btn.btn-info.nextbtn(title="Shortcut: j key", rel='tooltip', disabled, style="display:none", tabindex=-1)
 										| Next
-									| 
+									| &#32;
 
-									button.btn.btn-warning.pausebtn(title="Shortcut: p key", rel='tooltip', disabled, tabindex=-1) 
+									button.btn.btn-warning.pausebtn(title="Shortcut: p key", rel='tooltip', disabled, tabindex=-1)
 										span.pause
 											i.icon-pause.visible-phone(style="margin-right:0")
 											span.hidden-phone Pause
 										span.resume(style="display:none")
 											i.icon-play.visible-phone(style="margin-right:0")
 											span.hidden-phone Resume
-									
-								
-									
+
+
+
 									button.btn.pull-right.btn-danger.buzzbtn(title="Shortcut: space key", rel='tooltip', disabled, tabindex=-1)
 										i.icon-bell.icon-white
 										| Buzz
@@ -216,71 +197,43 @@ html(lang="en")
 										span.add-on.textbar-submit
 											i.icon-pencil
 											| Guess
-										input.guess_input(type='text', placeholder='answer')	
+										input.guess_input(type='text', placeholder='answer')
 								form.expando.prompt_form(style="display:none")
 									div.input-prepend
 										span.add-on.textbar-submit
 											i.icon-question-sign
 											| Prompt
-										input.prompt_input(type='text', placeholder='prompt')	
+										input.prompt_input(type='text', placeholder='prompt')
 
 
 					div#polling(style="display:none")
 						div.alert
 							button.close(data-dismiss="alert", type="button") &times;
-							| <strong>Warning!</strong> Your browser is connecting to the server using a long-polling transport, 
-							| which may lead to increased latency. As a result, we've disabled some of the real time functionality for you. 
+							| <strong>Warning!</strong> Your browser is connecting to the server using a long-polling transport,
+							| which may lead to increased latency. As a result, we've disabled some of the real time functionality for you.
 							span.no-websocket(style="display:none")
 								| <strong>Upgrade to a newer browser</strong> like <a href="https://www.google.com/intl/en/chrome/browser/">Google Chrome</a>,
-								| <a href="http://www.mozilla.org/en-US/firefox/new/">Mozilla Firefox</a>, or 
+								| <a href="http://www.mozilla.org/en-US/firefox/new/">Mozilla Firefox</a>, or
 								| <a href="http://windows.microsoft.com/en-US/internet-explorer/download-ie">Internet Explorer 10</a> to access these features.
 
 					div#history
+						div.start-page
+							div.well
+								button#start.btn.btn-success.btn-large(disabled) Start the Question
 						div.bundle.active
 							div.sticky
 							div.annotations
 
-					div#slow.well(style="display: none")
-						p
-							| It looks like Protobowl is taking a while to connect to the server. 
-							| This might not mean anything more than a slow connection, or it could
-							| be a sign of several possible issues. You could <a href="#" onclick="offline_startup();return false">enter offline mode</a>
-							| which will start Protobowl as if it did not have a connection to the server at all, but that 
-							| has the obvious drawback of being offline and only being able to access a limited pool of questions.
-
-						p
-							| If you wait a little bit, Protobowl will keep on trying to connect using different
-							| transports until it finds something that works.
-
-
+					div#slow.well(style="display:none", role="status") Reconnecting to Protobowl…
 					div#whale(style="display: none")
-						span.pull-left.status 
+						span.pull-left.status
 						form.form-search.pull-right
 							input.input-large.search-query(type="text", placeholder="Search")
 
 					div#bookmarks
 
 
-					noscript
-						h4 Please Enable Javascript
-						| Protobowl is built to use many modern browser features which rely on the presence of a powerful 
-						| Javascript engine. This application uses Javascript and WebSockets to keep the client and the 
-						| server synchronized in order to attain a better experience. 
-
-					div#load_error(style="display:none")
-						p.well
-							| It seems like something unexpected has happened, that is, there might be some error in the 
-							| protobowl code that is preventing it from running.
-							| You can try reloading this page a few times (at least 3), going to different rooms, and 
-							| trying on different browsers.
-							| Below you will find the error messages
-							| associated with this error. Please contact <a href="mailto:info@protobowl.com">info@protobowl.com</a>
-							| with a screenshot of this page, and we'll fix it as soon as possible. 
-						
-						p
-							code#user_agent
-
-						pre#error_log
+					noscript Enable JavaScript to play Protobowl.
 
 				div.span3.sidebar
 					div.span3.mobile-other-rooms
@@ -288,15 +241,15 @@ html(lang="en")
 
 					if development
 						div.span3.thumbnail
-							button.btn.btn-small.pull-right.btn-link.show-updater.release-btn(disabled) 
+							button.btn.btn-small.pull-right.btn-link.show-updater.release-btn(disabled)
 								| Release
-							button.btn.btn-small.pull-right.show-updater.recompile-btn(disabled) 
+							button.btn.btn-small.pull-right.show-updater.recompile-btn(disabled)
 								| Build
 
 							h5(style="margin-top: 3px")
 								i.icon-code
 								| Development
-							
+
 
 
 					div.span3.thumbnail.timer-widget
@@ -326,12 +279,12 @@ html(lang="en")
 										th Name
 										th(style="padding-left: 0") Negs
 								tbody
-									
+
 					div.span3.singleuser(style="display:none; margin: 0")
 						div.span3.thumbnail
 							h5
 								i.icon-user
-								| Single Player 
+								| Single Player
 								span.label.label-important.offline-badge(style="display:none") Offline
 							div.stats
 
@@ -340,7 +293,7 @@ html(lang="en")
 							h5
 								i.icon-globe
 								| Feeling Lonely?
-							div(style="margin: 5px")	
+							div(style="margin: 5px")
 								| Consider joining a public room such as <span class="roomlist"></span>
 
 
@@ -352,7 +305,7 @@ html(lang="en")
 
 							div(style="text-align: center; padding-right: 4px; padding-left: 4px; padding-top: 4px")
 								div.localsettings
-									
+
 									div.expando.relinquish-command(style="display:none")
 										div.input-prepend
 											span.add-on(style="width:21px", title="Relinquish dominance over this room", rel='tooltip')
@@ -363,7 +316,7 @@ html(lang="en")
 										div.input-prepend
 											span.generate-name.add-on(style="width:21px", title="Public name", rel='tooltip')
 												i.icon-user
-											input#username(type='text', value='', disabled)
+											input#username(aria-label='Public name',type='text', value='', disabled)
 									div.expando.set-team(style="display:none")
 										div.input-prepend
 											span.add-on(style="width:21px", title="Teams", rel='tooltip')
@@ -374,20 +327,20 @@ html(lang="en")
 										div.input-prepend
 											span.add-on(style="width:21px", title="Reset my score", rel='tooltip')
 												i.icon-trash
-											button.btn.input Reset My Score 
-									
+											button.btn.input Reset My Score
+
 									label.checkbox
 										input.movingwindow(type="checkbox")
 										| Points earned in last 50 questions
-									
+
 									label.checkbox
 										input.adhd(type="checkbox")
 										| Enable distraction free mode
-									
+
 									div.microwave
 										label.checkbox
 											input.livechat(type="checkbox", checked)
-											| Show chat messages while typing
+											| Show chat messages
 									if webrtc
 										label.checkrtc.checkbox(style="display:none")
 											input.webrtc(type="checkbox")
@@ -408,22 +361,22 @@ html(lang="en")
 											i(style="padding-left: 5px").icon-unlock.status_icon
 								hr
 								div.globalsettings
-									
+
 									div.expando
 										div.input-prepend
 											span.add-on(style="width:21px", title="Read speed", rel='tooltip')
 												i.icon-step-forward
-											input.speed(type="range", value="200", min="60", max="600")
+											input.speed(aria-label="Read speed",type="range", value="200", min="60", max="600")
 									div.expando
 										div.input-prepend
-											span.add-on(style="width:21px", title="Difficulty/Category", rel='tooltip')
+											span.add-on(style="width:21px", title="Test / Category", rel='tooltip')
 												i.icon-briefcase
-											select.padd-on.difficulties(style="width: 60px; border-right: 0")
-											select.input.categories(style="border-left: 0")
+											select.padd-on.difficulties(aria-label="Test",style="width: 60px; border-right: 0")
+											select.input.categories(aria-label="Category",style="border-left: 0")
 
 									div.custom-category(style="display:none")
 
-									label.checkbox
+									label.checkbox(style="display:none")
 										input.showbonus(type="checkbox")
 										| Show bonus questions
 									label.checkbox
@@ -435,12 +388,16 @@ html(lang="en")
 									label.checkbox
 										input.allowpause(type="checkbox", checked)
 										| Allow players to pause questions
-									
+
+									div.rock-progress
+										span#remaining
+										| &#32;
+										a#reset(href="#") Reset Practice
 									div.request-access
 										button.btn.btn-large <i class="icon-cog"></i>&nbsp; Request Access
 
 					div.span3.thumbnail.show-keyboard
-						h5 
+						h5
 							i.icon-info-sign
 							| Directions
 						ul
@@ -448,13 +405,13 @@ html(lang="en")
 							li Press <code>j</code> for next question
 							li Press <code>/</code> or <code>enter</code> to chat
 							li.hidden-offline Invite other people to this URL for multiplayer
-							li This page works offline
-					
-					
-							
+							li Click the star to bookmark a question
+
+
+
 
 					div.span3.thumbnail.show-touch(style="display:none")
-						h5 
+						h5
 							i.icon-info-sign
 							| Directions
 						ul
@@ -463,7 +420,7 @@ html(lang="en")
 
 
 					div.span3.thumbnail
-						h5 
+						h5
 							i.icon-fire
 							| Miscellaneous
 						table.table.headless
@@ -476,82 +433,14 @@ html(lang="en")
 									td#latency ?
 								tr.hidden-offline
 									th sync offset
-									td#sync_offset ? 
-								
+									td#sync_offset ?
+
 								tr
 									td
 										a#disconnect(href="#disconnect", style="display: none") Disconnect
 										a#reconnect(href="#reconnect", style="display: none") Reconnect
 										a#reload(href="") Reload
 									td#cachestatus Not Initialized
-		
-
-		div#team_modal.modal.hide.fade(tabindex="-1",role="dialog",aria-hidden="true")
-			div.modal-header
-				button.close(type="button", data-dismiss="modal", aria-hidden="true") ×
-				h3 Create a Team
-			div.modal-body
-				form.form-horizontal
-					div.control-group
-						label.control-label(for="team_input") Team Name
-						div.controls
-							input#team_input(type='text', value='', placeholder='Team Name').extra-large
-
-			div.modal-footer
-				a.btn(href="#", data-dismiss="modal") Cancel
-				button.btn.btn-primary#make_button Create Team
-
-			
-
-		script
-			setTimeout(function(){
-				if(document.getElementById('load_error')){
-					document.getElementById('user_agent').innerHTML = navigator.userAgent;
-					document.getElementById('load_error').style.display = '';	
-				}
-			}, 1000)
-			window.onerror = function(e){
-				if(document.getElementById('load_error')){
-					document.getElementById('error_log').innerHTML += e.toString()
-				}
-			}
 
 
-		script
-			protobowl_html_build = "#{new Date}";
-			protobowl_config = !{JSON.stringify(locals)};
-
-
-		script(src="//ajax.googleapis.com/ajax/libs/jquery/1.8.3/jquery.min.js")
-		
-		script
-			if(typeof jQuery == 'undefined') document.write(unescape("%3Cscript%20src%3D%22/jquery.js%22%3E%3C/script%3E"));
-		
-		if cache_breaker && !offline
-			script(src="#{static}app.js?#{Date.now()}")
-		else
-			script(src="#{static}app.js")
-
-		if auth && !offline
-			script(src="https://login.persona.org/include.js")
-
-		if development
-			script
-				$(".recompile-btn").click(function(){
-					updater_socket.send('recompile');
-					createAlert('Compiling', 'There is magic being done in the background as this application is going to emerge from its silky cocoon in a few seconds as a beautiful butterfly or something.').insertBefore('.buttonbar')
-				});
-				$(".release-btn").click(function(){
-					updater_socket.send('release');
-					createAlert('Compiling', 'COMPILING FOR RELEASE WOOOP.').insertBefore('.buttonbar')
-				});
-
-
-		script(async, src="https://www.googletagmanager.com/gtag/js?id=G-JCZY8PH183")
-		script(type="text/javascript")
-			window.dataLayer = window.dataLayer || [];
-			function gtag(){dataLayer.push(arguments);}
-			gtag('js', new Date());
-			gtag('config', 'G-JCZY8PH183');
-		
-
+		script(src="/app.js")

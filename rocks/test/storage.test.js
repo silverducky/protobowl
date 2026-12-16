@@ -18,8 +18,8 @@ test('progress survives actual HTTP server restart, including a skipped specimen
       const home = await fetch(url + '/practice');
       cookie = home.headers.get('set-cookie').split(';')[0];
       const html = await home.text();
-      assert.match(html, /<title>Protobowl<\/title>/);
-      assert.match(html, /class="brand">Protobowl<\/div>/);
+      assert.match(html, /<title>Rockbowl<\/title>/);
+      assert.match(html, /class="logo"><strong>Proto<\/strong>bowl<\/span>/);
       assert.doesNotMatch(html, /Strata/);
     }
     const response = await fetch(url + '/stream?room=practice', {

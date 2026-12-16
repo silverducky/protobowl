@@ -154,3 +154,34 @@ test('room messages stay in memory, cannot change a buzz, and are bounded', () =
   assert.doesNotMatch(JSON.stringify(g.storage), /message 49/);
   assert.equal(makeGame(g.storage, 'separate').chat.length, 0);
 });
+
+test('host switches, multiplayer buzzes and score reset preserve the played deck', () => {
+  const g = makeGame();
+  g.join(b);
+  doAction(g, 'multiBuzz', 'true', b);
+  assert.equal(g.data.multiBuzz, false);
+  doAction(g, 'multiBuzz', 'true');
+  doAction(g, 'allowSkip', 'false');
+  doAction(g, 'speed', '205');
+  doAction(g, 'next');
+  doAction(g, 'pause', '', b);
+  assert.equal(g.phase, 'paused');
+  doAction(g, 'pause');
+  doAction(g, 'skip', '', b);
+  assert.equal(g.phase, 'read');
+  doAction(g, 'buzz');
+  doAction(g, 'submit', 'wrong');
+  assert.ok(g.canBuzz(a));
+  const state = g.snapshot(a, 1100);
+  assert.equal(state.speed, 205);
+  assert.equal(state.current.attempts[0].points, -5);
+  assert.equal(state.current.answer, undefined);
+  assert.equal(state.current.question, undefined);
+  assert.ok(!JSON.stringify(state).includes(a));
+  doAction(g, 'buzz');
+  doAction(g, 'submit', g.q.answer);
+  assert.equal(g.snapshot(a).roster.find((p) => p.me).points, 5);
+  doAction(g, 'resetScore');
+  assert.equal(g.snapshot(a).roster.find((p) => p.me).points, 0);
+  assert.equal(g.snapshot(a).remaining, 499);
+});

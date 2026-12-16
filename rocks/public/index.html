@@ -1,168 +1,299 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Protobowl</title>
-    <meta
-      name="description"
-      content="Independent Rocks &amp; Minerals quiz rooms for Science Olympiad practice."
-    />
-    <link rel="icon" href="/mark.svg" />
-    <link rel="stylesheet" href="/design.css" />
-    <script defer src="/room.js"></script>
+    <title>Rockbowl</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="icon" type="image/png" href="/favicon.ico">
+    <link rel="apple-touch-icon" href="/img/touch-icon.png">
+    <meta name="keywords" content="protobowl,quizbowl,application,reader,academic,multiplayer,practice">
+    <meta name="description" content="Rockbowl · Science Olympiad Rocks and Minerals multiplayer practice">
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge">
+    <meta name="apple-mobile-web-app-title" content="Rockbowl">
+    <style>
+      .navbar, .sidebar, .actionbar, #team_modal, .modal-footer, .modal-header { display: none; }
+
+    </style>
+    <link rel="stylesheet" href="/protobowl.css">
+    <link rel="stylesheet" href="/icons.css">
+    <link rel="stylesheet" href="/minerals.css">
   </head>
   <body>
-    <header>
-      <div class="wrap row">
-        <div class="brand">Protobowl</div>
-        <nav>
-          <button
-            id="share"
-            title="Copy this room’s link"
-            aria-label="Copy room link"
-          >
-            <i data-icon="link"></i><span id="slug"></span>
-          </button>
-          <button id="help">About</button><button id="room">New Room</button>
-        </nav>
+    <div class="navbar navbar-top">
+      <div class="mobile-timer">
+        <div class="peg"></div>
       </div>
-    </header>
-    <main class="wrap">
-      <section class="play" aria-label="Quiz room">
-        <div class="toolbar">
-          <button id="chat"><i data-icon="chat"></i>Chat</button>
-          <button id="next" class="blue">
-            <i data-icon="skip"></i><span>Next</span>
-          </button>
-          <button id="pause" class="green" disabled>Pause</button>
-          <button id="buzz" class="red" disabled>
-            <i data-icon="bell"></i>Buzz
-          </button>
-        </div>
-        <div class="mobileClock"><span id="mobileProgress"></span></div>
-        <div id="connection" role="status">Connecting…</div>
-        <form id="chatForm" hidden>
-          <input
-            id="chatInput"
-            aria-label="Room message"
-            autocomplete="off"
-            placeholder="Send a message to this room…"
-            maxlength="100"
-            required
-          /><button class="blue">Send</button
-          ><button id="cancelChat" type="button">Cancel</button>
-        </form>
-        <form id="guess" hidden>
-          <input
-            id="answer"
-            aria-label="Answer"
-            placeholder="Your answer…"
-            maxlength="100"
-            spellcheck="false"
-            autocomplete="off"
-            autocapitalize="off"
-          /><button class="blue">Answer</button>
-        </form>
-        <article>
-          <div id="welcome">
-            <button id="start" class="green">
-              <i data-icon="play"></i><span>Start</span>
-            </button>
-            <div id="intro"></div>
-          </div>
-          <div id="game" hidden>
-            <div class="row small meta">
-              <div><b id="questionNo"></b> · <span id="category"></span></div>
-              <b id="mobileTime"></b>
-            </div>
-            <button id="inspect" aria-label="Enlarge specimen" hidden>
-              <img id="specimen" alt="Specimen for this question" /><i
-                data-icon="zoom"
-              ></i>
-            </button>
-            <div id="prompt"></div>
-            <div id="message" role="status"></div>
-            <div id="ruling" hidden>
-              <div>Answer <strong id="solution"></strong></div>
-              <div id="verdict"></div>
-              <div id="source" class="source"></div>
+      <div class="navbar-inner">
+        <div class="container"><a href="/" class="brand"><span class="logo"><strong>Proto</strong>bowl</span><em style="font-size: small; margin-left: 5px" class="motto hidden-phone">doing one thing and doing it acceptably well</em></a>
+          <div class="mobile-brand"><img src="/img/icon-transparent.png"><span class="room-name"></span></div>
+          <div class="pull-right"><a href="#" class="show-sidebar"><i class="icon-list-alt"></i></a>
+            <div class="btn-group"><a href="/" class="btn btn-primary new-room">New Room</a>
+              <button data-toggle="dropdown" class="btn btn-primary dropdown-toggle"><span class="caret"></span></button>
+              <ul class="dropdown-menu pull-right recent-rooms">
+                <li><a href="#" class="copy-room">Copy Room Link</a></li>
+                <li><a tabindex="-1" href="/bookmarks">Bookmarks</a></li>
+                <li class="divider"></li>
+                <li><a tabindex="-1" href="/lobby">lobby</a></li>
+                <li><a tabindex="-1" href="/practice">practice</a></li>
+              </ul>
             </div>
           </div>
-        </article>
-        <div id="deckNotice" role="status"></div>
-        <div class="keys">
-          <span><kbd>Space</kbd> Buzz</span
-          ><span><kbd>J</kbd> Next or skip</span><span><kbd>P</kbd> Pause</span
-          ><span><kbd>/</kbd> Chat</span>
+          <ul class="nav pull-right hidden-phone">
+            <li><a href="#about" data-toggle="modal">About</a></li>
+          </ul>
         </div>
-        <div id="chatLog" aria-live="polite"></div>
-        <section id="log" hidden>
-          <h2>Previous questions</h2>
-          <div id="history"></div>
-        </section>
-      </section>
-      <aside>
-        <div class="clock">
-          <div class="row">
-            <div id="timer">0.0</div>
-            <div id="timeLabel">Ready</div>
+      </div>
+    </div>
+    <div id="about" class="modal hide fade">
+      <div class="modal-header">
+        <button type="button" data-dismiss="modal" class="close">×</button>
+        <h3>About</h3>
+      </div>
+      <div class="modal-body">
+        <p>This is a Science Olympiad Rocks &amp; Minerals fork of <a href="https://github.com/neotenic/protobowl" target="_blank" rel="noopener">Protobowl</a>.</p>
+        <p>The bank contains 500 questions from 31 tests. Choose a test and category in Settings. Played questions stay out of your deck, even when skipped.</p>
+        <p>Correct answers earn 10 points. Misses cost 5. Open the same room link to play together. Anyone with the link can join and see chat, so use a nickname.</p>
+        <p>The first player controls the room. When alone, use Reset Practice to clear your played list.</p>
+        <p><a href="https://github.com/silverducky/protobowl" target="_blank" rel="noopener">Source and credits</a></p>
+      </div>
+      <div class="modal-footer"><a href="#" data-dismiss="modal" class="btn btn-primary">Close</a></div>
+    </div>
+    <div class="mobile-actionbar enabled">
+      <button title="Shortcut: / key" rel="tooltip" disabled tabindex="-1" class="btn chatbtn"><i class="icon-comment"></i>Chat</button>&#32;
+      <button title="Shortcut: space key" rel="tooltip" disabled tabindex="-1" class="btn btn-danger buzzbtn"><i class="icon-bell icon-white"></i>Buzz</button>
+      <div class="aux">
+        <button title="Shortcut: s key" rel="tooltip" disabled tabindex="-1" class="btn btn-info skipbtn">Skip</button>&#32;
+        <button title="Shortcut: j key" rel="tooltip" disabled style="display:none" tabindex="-1" class="btn btn-info nextbtn">Next</button>&#32;
+        <button title="Shortcut: p key" rel="tooltip" disabled tabindex="-1" class="btn btn-warning pausebtn"><span class="pause"><i style="margin-right:0" class="icon-pause visible-phone"></i><span class="hidden-phone">Pause</span></span><span style="display:none" class="resume"><i style="margin-right:0" class="icon-play visible-phone"></i><span class="hidden-phone">Resume</span></span></button>
+      </div>
+    </div>
+    <div class="container">
+      <div class="row">
+        <div class="span9 mainview">
+          <div style="margin-bottom: 10px" class="row buttonbar">
+            <div class="span9">
+              <div class="form-horizontal">
+                <div class="actionbar">
+                  <button title="Shortcut: / key" rel="tooltip" disabled tabindex="-1" class="btn chatbtn"><i class="icon-comment"></i>Chat</button>&#32;
+                  <button title="Shortcut: s key" rel="tooltip" disabled tabindex="-1" class="btn btn-info skipbtn">Skip</button>&#32;
+                  <button title="Shortcut: j key" rel="tooltip" disabled style="display:none" tabindex="-1" class="btn btn-info nextbtn">Next</button>&#32;
+                  <button title="Shortcut: p key" rel="tooltip" disabled tabindex="-1" class="btn btn-warning pausebtn"><span class="pause"><i style="margin-right:0" class="icon-pause visible-phone"></i><span class="hidden-phone">Pause</span></span><span style="display:none" class="resume"><i style="margin-right:0" class="icon-play visible-phone"></i><span class="hidden-phone">Resume</span></span></button>
+                  <button title="Shortcut: space key" rel="tooltip" disabled tabindex="-1" class="btn pull-right btn-danger buzzbtn"><i class="icon-bell icon-white"></i>Buzz</button>
+                </div>
+                <form style="display:none" class="expando chat_form">
+                  <div class="input-prepend"><span class="add-on textbar-submit"><i class="icon-comment"></i>Chat</span>
+                    <input type="text" placeholder="chat message" class="chat_input">
+                  </div>
+                </form>
+                <form style="display:none" class="expando guess_form">
+                  <div class="input-prepend"><span class="add-on textbar-submit"><i class="icon-pencil"></i>Guess</span>
+                    <input type="text" placeholder="answer" class="guess_input">
+                  </div>
+                </form>
+                <form style="display:none" class="expando prompt_form">
+                  <div class="input-prepend"><span class="add-on textbar-submit"><i class="icon-question-sign"></i>Prompt</span>
+                    <input type="text" placeholder="prompt" class="prompt_input">
+                  </div>
+                </form>
+              </div>
+            </div>
           </div>
-          <div class="track"><div id="progress"></div></div>
+          <div id="polling" style="display:none">
+            <div class="alert">
+              <button data-dismiss="alert" type="button" class="close">&times;</button><strong>Warning!</strong> Your browser is connecting to the server using a long-polling transport,
+              which may lead to increased latency. As a result, we've disabled some of the real time functionality for you.<span style="display:none" class="no-websocket">
+                <strong>Upgrade to a newer browser</strong> like <a href="https://www.google.com/intl/en/chrome/browser/">Google Chrome</a>,
+                <a href="http://www.mozilla.org/en-US/firefox/new/">Mozilla Firefox</a>, or
+                <a href="http://windows.microsoft.com/en-US/internet-explorer/download-ie">Internet Explorer 10</a> to access these features.</span>
+            </div>
+          </div>
+          <div id="history">
+            <div class="start-page">
+              <div class="well">
+                <button id="start" disabled class="btn btn-success btn-large">Start the Question</button>
+              </div>
+            </div>
+            <div class="bundle active">
+              <div class="sticky"></div>
+              <div class="annotations"></div>
+            </div>
+          </div>
+          <div id="slow" style="display:none" role="status" class="well">Reconnecting to Protobowl…</div>
+          <div id="whale" style="display: none"><span class="pull-left status"></span>
+            <form class="form-search pull-right">
+              <input type="text" placeholder="Search" class="input-large search-query">
+            </form>
+          </div>
+          <div id="bookmarks"></div>
+          <noscript>Enable JavaScript to play Protobowl.</noscript>
         </div>
-        <section class="scores">
-          <div class="row">
-            <h2>Players <span id="joined"></span></h2>
-            <span id="remaining"></span>
+        <div class="span3 sidebar">
+          <div class="span3 mobile-other-rooms"><a tabindex="-1" href="/">&larr; Return to Start Page</a></div>
+          <div class="span3 thumbnail timer-widget">
+            <h5 class="span3"><span style="display:none" class="label label-warning pause">Paused</span><span style="display:none" class="label label-important buzz">Buzz</span><span style="display:none" class="label label-info finished">Done</span><i class="icon-time"></i><span style="display:none" class="expand-timer">Timer</span></h5>
+            <div class="timer disabled"><span class="face">00:00</span><span class="fraction">.0</span></div>
+            <div class="progress progress-striped">
+              <div style="width:0%" class="bar primary-bar"></div>
+              <div style="width:0%" class="bar aux-bar bar-info"></div>
+            </div>
           </div>
-          <div id="roster"></div>
-          <div id="stats"></div>
-        </section>
-        <section class="settings">
-          <h2>Settings</h2>
-          <label class="field" for="username"
-            >Name <input id="username" maxlength="22" autocomplete="off"
-          /></label>
-          <div class="preferences">
-            <label><input type="checkbox" id="focus" />Focus mode</label>
-            <label
-              ><input type="checkbox" id="chatOn" checked />Show chat</label
-            >
-            <label><input type="checkbox" id="sounds" />Sound</label>
-            <label><input type="checkbox" id="dark" />Dark mode</label>
+          <div style="display:none; margin: 0" class="span3 topic">
+            <div class="span3 thumbnail"></div>
           </div>
-          <label for="speed" class="row"
-            >Reading speed <output id="rate"></output
-          ></label>
-          <input
-            type="range"
-            min="120"
-            max="360"
-            step="60"
-            value="180"
-            id="speed"
-          />
-          <label class="field" for="topics"
-            >Category<select id="topics"></select
-          ></label>
-          <label class="field" for="tests"
-            >Test<select id="tests"></select
-          ></label>
-          <p id="onlyHost" class="muted"></p>
-        </section>
-        <div class="foot">
-          <button id="bankInfo">SciOly Test Bank</button>
-          <span id="bankSummary"></span>
-          <button id="reset">Reset practice</button>
+          <div style="display:none; margin: 0" class="span3 leaderboard">
+            <div class="span3 thumbnail">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th colspan="2">#</th>
+                    <th>Name</th>
+                    <th style="padding-left: 0">Negs</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+          <div style="display:none; margin: 0" class="span3 singleuser">
+            <div class="span3 thumbnail">
+              <h5><i class="icon-user"></i>Single Player<span style="display:none" class="label label-important offline-badge">Offline</span></h5>
+              <div class="stats"></div>
+            </div>
+          </div>
+          <div style="margin: 0;display:none" class="span3 foreveralone">
+            <div class="span3 thumbnail">
+              <h5><i class="icon-globe"></i>Feeling Lonely?</h5>
+              <div style="margin: 5px">Consider joining a public room such as <span class="roomlist"></span></div>
+            </div>
+          </div>
+          <div style="display:none; margin: 0" class="span3 settings">
+            <div class="span3 thumbnail">
+              <h5><i class="icon-wrench"></i>Settings</h5>
+              <div style="text-align: center; padding-right: 4px; padding-left: 4px; padding-top: 4px">
+                <div class="localsettings">
+                  <div style="display:none" class="expando relinquish-command">
+                    <div class="input-prepend"><span style="width:21px" title="Relinquish dominance over this room" rel="tooltip" class="add-on"><i class="icon-eye-close"></i></span>
+                      <button class="btn input lose-command">Relinquish Command</button>
+                    </div>
+                  </div>
+                  <div class="expando set-name">
+                    <div class="input-prepend"><span style="width:21px" title="Public name" rel="tooltip" class="generate-name add-on"><i class="icon-user"></i></span>
+                      <input id="username" aria-label="Public name" type="text" value="" disabled>
+                    </div>
+                  </div>
+                  <div style="display:none" class="expando set-team">
+                    <div class="input-prepend"><span style="width:21px" title="Teams" rel="tooltip" class="add-on"><i class="icon-group"></i></span>
+                      <select class="input teams">
+                        <option value="">Individual</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div style="display:none" class="expando reset-score">
+                    <div class="input-prepend"><span style="width:21px" title="Reset my score" rel="tooltip" class="add-on"><i class="icon-trash"></i></span>
+                      <button class="btn input">Reset My Score</button>
+                    </div>
+                  </div>
+                  <label class="checkbox">
+                    <input type="checkbox" class="movingwindow">Points earned in last 50 questions
+                  </label>
+                  <label class="checkbox">
+                    <input type="checkbox" class="adhd">Enable distraction free mode
+                  </label>
+                  <div class="microwave">
+                    <label class="checkbox">
+                      <input type="checkbox" checked class="livechat">Show chat messages
+                    </label>
+                  </div>
+                  <label class="checkbox">
+                    <input type="checkbox" class="sounds">Play sound on successful buzz
+                  </label>
+                  <label class="checkbox">
+                    <input type="checkbox" class="dorkmode">Enable dark theme
+                  </label>
+                  <div style="display:none;white-space:nowrap;" class="lockvote">
+                    <label class="checkbox">
+                      <input type="checkbox" class="lock">Lock settings <span class='electorate'>0/1 votes</span><i style="padding-left: 5px" class="icon-unlock status_icon"></i>
+                    </label>
+                  </div>
+                </div>
+                <hr>
+                <div class="globalsettings">
+                  <div class="expando">
+                    <div class="input-prepend"><span style="width:21px" title="Read speed" rel="tooltip" class="add-on"><i class="icon-step-forward"></i></span>
+                      <input aria-label="Read speed" type="range" value="200" min="60" max="600" class="speed">
+                    </div>
+                  </div>
+                  <div class="expando">
+                    <div class="input-prepend"><span style="width:21px" title="Test / Category" rel="tooltip" class="add-on"><i class="icon-briefcase"></i></span>
+                      <select aria-label="Test" style="width: 60px; border-right: 0" class="padd-on difficulties"></select>
+                      <select aria-label="Category" style="border-left: 0" class="input categories"></select>
+                    </div>
+                  </div>
+                  <div style="display:none" class="custom-category"></div>
+                  <label style="display:none" class="checkbox">
+                    <input type="checkbox" class="showbonus">Show bonus questions
+                  </label>
+                  <label class="checkbox">
+                    <input type="checkbox" checked class="multibuzz">Allow players to buzz multiple times
+                  </label>
+                  <label class="checkbox">
+                    <input type="checkbox" checked class="allowskip">Allow players to skip questions
+                  </label>
+                  <label class="checkbox">
+                    <input type="checkbox" checked class="allowpause">Allow players to pause questions
+                  </label>
+                  <div class="rock-progress"><span id="remaining"></span>&#32;<a id="reset" href="#">Reset Practice</a></div>
+                  <div class="request-access">
+                    <button class="btn btn-large"><i class="icon-cog"></i>&nbsp; Request Access</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="span3 thumbnail show-keyboard">
+            <h5><i class="icon-info-sign"></i>Directions</h5>
+            <ul>
+              <li>Press <code>space</code> to buzz</li>
+              <li>Press <code>j</code> for next question</li>
+              <li>Press <code>/</code> or <code>enter</code> to chat</li>
+              <li class="hidden-offline">Invite other people to this URL for multiplayer</li>
+              <li>Click the star to bookmark a question</li>
+            </ul>
+          </div>
+          <div style="display:none" class="span3 thumbnail show-touch">
+            <h5><i class="icon-info-sign"></i>Directions</h5>
+            <ul>
+              <li>Buttons are fun to press</li>
+              <li>Click on entries in the leaderboard for more stats</li>
+            </ul>
+          </div>
+          <div class="span3 thumbnail">
+            <h5><i class="icon-fire"></i>Miscellaneous</h5>
+            <table class="table headless">
+              <tbody>
+                <tr>
+                  <th>build date</th>
+                  <td id="version">Wed Dec 16 2026 13:11:50 GMT-0500 (Eastern Standard Time)</td>
+                </tr>
+                <tr class="hidden-offline">
+                  <th>latency</th>
+                  <td id="latency">?</td>
+                </tr>
+                <tr class="hidden-offline">
+                  <th>sync offset</th>
+                  <td id="sync_offset">?</td>
+                </tr>
+                <tr>
+                  <td><a id="disconnect" href="#disconnect" style="display: none">Disconnect</a><a id="reconnect" href="#reconnect" style="display: none">Reconnect</a><a id="reload" href="">Reload</a></td>
+                  <td id="cachestatus">Not Initialized</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
-      </aside>
-    </main>
-    <dialog id="modal">
-      <button id="close" aria-label="Close dialog">
-        <i data-icon="close"></i>
-      </button>
-      <div id="content"></div>
-    </dialog>
-    <div id="toast" role="status" hidden></div>
+      </div>
+    </div>
+    <script src="/app.js"></script>
   </body>
 </html>

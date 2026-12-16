@@ -14,6 +14,7 @@
   "subdomain": "protobowl",
   "scripts": {
     "start": "node rocks/server.js",
+    "build:client": "npm ci --prefix rocks/build --ignore-scripts --no-audit --no-fund && node rocks/build/build.js",
     "test": "node --test rocks/test/*.test.js",
     "export:rocks": "node rocks/export-offline.js"
   }

@@ -33,7 +33,9 @@ jobs:
           # Neither endpoint connects to the room stream or consumes a question.
           for attempt in 1 2 3; do
             if [[ "$(get healthz)" == 'ok' ]] && page="$(get practice)" &&
-               [[ "$page" == *'<title>Protobowl</title>'* && "$page" == *'id="start"'* ]]; then
+               [[ "$page" == *'id="start"'* ]] &&
+               { [[ "$page" == *'<title>Rockbowl</title>'* && "$page" == *'<strong>Proto</strong>bowl'* && "$page" == *'/favicon.ico'* ]] ||
+                 [[ "$page" == *'<title>Protobowl</title>'* && "$page" == *'class="brand">Protobowl'* ]]; }; then
               echo 'The quiz is healthy and the practice page has its Start button.'
               exit 0
             fi

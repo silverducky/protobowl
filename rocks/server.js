@@ -13,12 +13,24 @@ const types = {
   '.js': 'text/javascript',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
-  '.woff2': 'font/woff2',
+  '.ico': 'image/png',
+  '.woff': 'font/woff',
+  '.wav': 'audio/wav',
 };
 const assets = new Map(
-  ['design.css', 'room.js', 'mark.svg'].map((f) => [
-    '/' + f,
-    path.join(__dirname, 'public', f),
+  [
+    'app.js',
+    'protobowl.css',
+    'icons.css',
+    'minerals.css',
+    'favicon.ico',
+    'fontawesome-webfont.woff',
+    'img/icon-transparent.png',
+    'img/touch-icon.png',
+    'sound/ding.wav',
+  ].map((file) => [
+    '/' + file,
+    path.join(__dirname, 'public', path.basename(file)),
   ]),
 );
 for (const q of bank)

@@ -1,6 +1,6 @@
 'use strict';
 const { bank, byId, grade, topics, sources, available } = require('./bank');
-const { randomInt } = require('node:crypto');
+const { randomInt, createHash } = require('node:crypto');
 const { pack } = require('./progress');
 function draw(seen, topic, test) {
   const pool = available(seen, topic).filter((q) => !test || q.source === test);
@@ -18,8 +18,20 @@ const names = [
   'Pearl',
   'Jet',
 ];
-const stats = () => ({ points: 0, right: 0, wrong: 0 });
-const rates = [120, 180, 240, 300, 360];
+// Do not expose the identity cookie as a public leaderboard or annotation ID.
+const publicId = (id) =>
+  'p' + createHash('sha256').update(id).digest('hex').slice(0, 16);
+const stats = () => ({
+  points: 0,
+  right: 0,
+  wrong: 0,
+  history: [],
+  streak: 0,
+  streak_record: 0,
+  negstreak: 0,
+  negstreak_record: 0,
+});
+const rates = Array.from({ length: 541 }, (_, i) => 60 + i);
 const catalog = Object.entries(sources)
   .map(([id, s]) => ({
     id,
@@ -55,6 +67,10 @@ class Game {
     this.save = save;
     this.chat = [];
     this.data.test ??= '';
+    this.data.allowPause ??= true;
+    this.data.allowSkip ??= true;
+    this.data.multiBuzz ??= false;
+    this.chatSequence = 0;
     this.online = new Set();
     this.phase = 'ready';
     this.attempts = [];
@@ -115,6 +131,12 @@ class Game {
     this.participants = new Set(this.online);
     for (const id of this.online) this.storage.players[id].seen.push(q.id);
     this.attempts = [];
+    for (const player of this.online) {
+      const score = this.data.scores[player];
+      score.history ??= [];
+      score.history.push(score.points);
+      if (score.history.length > 50) score.history.shift();
+    }
     this.words = q.question.split(' ');
     this.interval = 60000 / this.data.speed;
     this.duration =
@@ -147,7 +169,7 @@ class Game {
     return (
       this.phase === 'read' &&
       this.participants.has(id) &&
-      !this.attempts.some((a) => a.id === id)
+      (this.data.multiBuzz || !this.attempts.some((a) => a.id === id))
     );
   }
   resolve(id, value, now) {
@@ -156,9 +178,22 @@ class Game {
     const score = this.data.scores[id];
     score.points += points;
     score[right ? 'right' : 'wrong']++;
-    this.attempts.push({ id, value, points });
+    score.streak = right ? (score.streak || 0) + 1 : 0;
+    score.negstreak = right ? 0 : (score.negstreak || 0) + 1;
+    score.streak_record = Math.max(score.streak_record || 0, score.streak);
+    score.negstreak_record = Math.max(
+      score.negstreak_record || 0,
+      score.negstreak,
+    );
+    this.attempts.push({
+      id,
+      value,
+      points,
+      word: Math.floor((this.frozen - this.started) / this.interval),
+    });
     this.resume(now);
     if (right) this.finish('correct');
+    else if (this.attempts.length >= 50) this.finish('missed');
     else if (![...this.online].some((uid) => this.canBuzz(uid)))
       this.finish('missed');
     else this.save();
@@ -185,11 +220,21 @@ class Game {
       return;
     }
     if (msg.action === 'chat' && value) {
-      this.chat.unshift({ name: this.storage.players[id].name, value });
+      this.chat.unshift({
+        seq: ++this.chatSequence,
+        name: this.storage.players[id].name,
+        value,
+        serial: this.data.serial,
+      });
       this.chat.length = Math.min(this.chat.length, 30);
       return;
     }
     if (msg.serial !== this.data.serial) return;
+    if (msg.action === 'resetScore' && !this.active) {
+      this.data.scores[id] = stats();
+      this.save();
+      return;
+    }
     if (this.canBuzz(id) && msg.action === 'buzz') {
       this.frozen = now;
       this.phase = 'answer';
@@ -200,17 +245,30 @@ class Game {
       this.buzzer === id
     ) {
       this.resolve(id, value, now);
-    } else if (id === this.host) {
-      if (msg.action === 'pause' && this.phase === 'read') {
+    } else if (id === this.host || (this.active && this.participants.has(id))) {
+      if (
+        msg.action === 'pause' &&
+        this.data.allowPause &&
+        this.phase === 'read'
+      ) {
         this.phase = 'paused';
         this.frozen = now;
         this.pausedBy = id;
       } else if (msg.action === 'pause' && this.phase === 'paused')
         this.resume(now);
-      else if (msg.action === 'skip' && ['read', 'paused'].includes(this.phase))
+      else if (
+        msg.action === 'skip' &&
+        this.data.allowSkip &&
+        ['read', 'paused'].includes(this.phase)
+      )
         this.finish('skipped');
       else if (!this.active) {
         if (msg.action === 'next') this.next(now);
+        if (
+          ['allowPause', 'allowSkip', 'multiBuzz'].includes(msg.action) &&
+          ['true', 'false'].includes(value)
+        )
+          this.data[msg.action] = value === 'true';
         if (msg.action === 'test' && (!value || Object.hasOwn(sources, value)))
           this.data.test = value;
         if (msg.action === 'topic' && topics.includes(value))
@@ -243,6 +301,8 @@ class Game {
     const roster = [...this.online]
       .map((uid) => ({
         name: player(uid),
+        id: publicId(uid),
+        seen: this.storage.players[uid].seen.length,
         me: uid === id,
         host: uid === this.host,
         ...this.data.scores[uid],
@@ -258,6 +318,23 @@ class Game {
           leftByTest[q.source]++;
       }
     const view = {
+      allowPause: this.data.allowPause,
+      allowSkip: this.data.allowSkip,
+      multiBuzz: this.data.multiBuzz,
+      current: this.active
+        ? {
+            ref: this.q.ref,
+            source: sources[this.q.source],
+            duration: this.duration,
+            grace: waitTime + (this.q.photo ? 4000 : 0),
+            attempts: this.attempts.map((a) => ({
+              name: player(a.id),
+              value: a.value,
+              points: a.points,
+              word: a.word,
+            })),
+          }
+        : null,
       test: this.data.test,
       remaining,
       played: pack(this.storage.players[id].seen),
@@ -278,6 +355,7 @@ class Game {
           const q = byId.get(h.id);
           if (!q) return null;
           return {
+            id: q.id,
             question: q.question,
             photo: q.photo,
             answer: q.answer,
@@ -285,12 +363,15 @@ class Game {
             source: sources[q.source],
             ref: q.ref,
             result: h.result,
-            attempts: h.attempts.map(({ id: uid, name, value, points }) => ({
-              me: id === uid,
-              name,
-              value,
-              points,
-            })),
+            attempts: h.attempts.map(
+              ({ id: uid, name, value, points, word }) => ({
+                word,
+                me: id === uid,
+                name,
+                value,
+                points,
+              }),
+            ),
           };
         })
         .filter(Boolean),
@@ -315,6 +396,7 @@ class Game {
       watching,
       canBuzz: this.canBuzz(id),
       category: this.q.category,
+      elapsed: Math.max(0, elapsed),
       photo: watching ? null : this.q.photo,
       prompt: watching
         ? 'You’ve played this one. Join on the next question.'
