@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: scioly-rocks-quiz
+    runtime: node
+    plan: free
+    branch: codex/rocks-and-minerals
+    buildCommand: node --test rocks/test/*.test.js
+    startCommand: node rocks/server.js
+    healthCheckPath: /healthz
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: ROCKS_HOST
+        value: "0.0.0.0"
+      - key: ROCKS_STATE
+        value: "memory"

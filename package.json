@@ -13,6 +13,8 @@
   },
   "subdomain": "protobowl",
   "scripts": {
-    "start": "web.js"
+    "start": "node rocks/server.js",
+    "test": "node --test rocks/test/*.test.js",
+    "export:rocks": "node rocks/export-offline.js"
   }
 }

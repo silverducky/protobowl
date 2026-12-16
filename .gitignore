@@ -14,3 +14,9 @@ build/*
 deploy/*
 MANAGING.txt
 .DS_Store
+!server/remote.js
+rocks/.state/
+rocks/bank/photos/
+client/static/rocks-questions.js
+.env*
+*.log

@@ -14,14 +14,8 @@
 		"webrtc": true,
 
 		"static": "/",
-		"sockets": [
-			["http://ocean.protobowl.com:80/", "https://ocean.protobowl.com:443/"], 
-			["http://ocean.protobowl.com:5566/"], 
-			["http://protobowl.nodejitsu.com:80/", "https://protobowl.nodejitsu.com:443/"], 
-			["http://cab.antimatter15.com:443/"], 
-			["http://dino.xvm.mit.edu:5566/"]
-		],
-		"samples": ["https://neotenic.github.io/protobowl-offline/qb-{0-30}.js"]
+		"sockets": [[null, "/"]],
+		"samples": ["/rocks-questions.js"]
 	},
 	"debug2": {
 		"less_compress": true,
@@ -38,8 +32,8 @@
 		"webrtc": true,
 
 		"static": "/",
-		"sockets": [["http://ocean.protobowl.com:443/"], ["http://protobowl.nodejitsu.com:80/", "https://protobowl.nodejitsu.com:443/"], ["http://cab.antimatter15.com:443/"], ["http://dino.xvm.mit.edu:5566/"]],
-		"samples": ["https://neotenic.github.io/protobowl-offline/qb-{0-30}.js"]
+		"sockets": [[null, "/"]],
+		"samples": ["/rocks-questions.js"]
 	},
 	"debug": {
 		"less_compress": false,
@@ -56,8 +50,8 @@
 		"webrtc": true,
 		
 		"static": "/",
-		"sockets": [["http://localhost:5566/"], ["http://192.168.1.100:5566/"]],
-		"samples": ["https://neotenic.github.io/protobowl-offline/qb-{0-30}.js"]
+		"sockets": [[null, "/"]],
+		"samples": ["/rocks-questions.js"]
 	},
 	"target": "debug"
 }

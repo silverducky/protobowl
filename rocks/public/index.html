@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Protobowl</title>
+    <meta
+      name="description"
+      content="Independent Rocks &amp; Minerals quiz rooms for Science Olympiad practice."
+    />
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/design.css" />
+    <script defer src="/room.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap row">
+        <div class="brand">Protobowl</div>
+        <nav>
+          <button
+            id="share"
+            title="Copy this room’s link"
+            aria-label="Copy room link"
+          >
+            <i data-icon="link"></i><span id="slug"></span>
+          </button>
+          <button id="help">About</button><button id="room">New Room</button>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="play" aria-label="Quiz room">
+        <div class="toolbar">
+          <button id="chat"><i data-icon="chat"></i>Chat</button>
+          <button id="next" class="blue">
+            <i data-icon="skip"></i><span>Next</span>
+          </button>
+          <button id="pause" class="green" disabled>Pause</button>
+          <button id="buzz" class="red" disabled>
+            <i data-icon="bell"></i>Buzz
+          </button>
+        </div>
+        <div class="mobileClock"><span id="mobileProgress"></span></div>
+        <div id="connection" role="status">Connecting…</div>
+        <form id="chatForm" hidden>
+          <input
+            id="chatInput"
+            aria-label="Room message"
+            autocomplete="off"
+            placeholder="Send a message to this room…"
+            maxlength="100"
+            required
+          /><button class="blue">Send</button
+          ><button id="cancelChat" type="button">Cancel</button>
+        </form>
+        <form id="guess" hidden>
+          <input
+            id="answer"
+            aria-label="Answer"
+            placeholder="Your answer…"
+            maxlength="100"
+            spellcheck="false"
+            autocomplete="off"
+            autocapitalize="off"
+          /><button class="blue">Answer</button>
+        </form>
+        <article>
+          <div id="welcome">
+            <button id="start" class="green">
+              <i data-icon="play"></i><span>Start</span>
+            </button>
+            <div id="intro"></div>
+          </div>
+          <div id="game" hidden>
+            <div class="row small meta">
+              <div><b id="questionNo"></b> · <span id="category"></span></div>
+              <b id="mobileTime"></b>
+            </div>
+            <button id="inspect" aria-label="Enlarge specimen" hidden>
+              <img id="specimen" alt="Specimen for this question" /><i
+                data-icon="zoom"
+              ></i>
+            </button>
+            <div id="prompt"></div>
+            <div id="message" role="status"></div>
+            <div id="ruling" hidden>
+              <div>Answer <strong id="solution"></strong></div>
+              <div id="verdict"></div>
+              <div id="source" class="source"></div>
+            </div>
+          </div>
+        </article>
+        <div id="deckNotice" role="status"></div>
+        <div class="keys">
+          <span><kbd>Space</kbd> Buzz</span
+          ><span><kbd>J</kbd> Next or skip</span><span><kbd>P</kbd> Pause</span
+          ><span><kbd>/</kbd> Chat</span>
+        </div>
+        <div id="chatLog" aria-live="polite"></div>
+        <section id="log" hidden>
+          <h2>Previous questions</h2>
+          <div id="history"></div>
+        </section>
+      </section>
+      <aside>
+        <div class="clock">
+          <div class="row">
+            <div id="timer">0.0</div>
+            <div id="timeLabel">Ready</div>
+          </div>
+          <div class="track"><div id="progress"></div></div>
+        </div>
+        <section class="scores">
+          <div class="row">
+            <h2>Players <span id="joined"></span></h2>
+            <span id="remaining"></span>
+          </div>
+          <div id="roster"></div>
+          <div id="stats"></div>
+        </section>
+        <section class="settings">
+          <h2>Settings</h2>
+          <label class="field" for="username"
+            >Name <input id="username" maxlength="22" autocomplete="off"
+          /></label>
+          <div class="preferences">
+            <label><input type="checkbox" id="focus" />Focus mode</label>
+            <label
+              ><input type="checkbox" id="chatOn" checked />Show chat</label
+            >
+            <label><input type="checkbox" id="sounds" />Sound</label>
+            <label><input type="checkbox" id="dark" />Dark mode</label>
+          </div>
+          <label for="speed" class="row"
+            >Reading speed <output id="rate"></output
+          ></label>
+          <input
+            type="range"
+            min="120"
+            max="360"
+            step="60"
+            value="180"
+            id="speed"
+          />
+          <label class="field" for="topics"
+            >Category<select id="topics"></select
+          ></label>
+          <label class="field" for="tests"
+            >Test<select id="tests"></select
+          ></label>
+          <p id="onlyHost" class="muted"></p>
+        </section>
+        <div class="foot">
+          <button id="bankInfo">SciOly Test Bank</button>
+          <span id="bankSummary"></span>
+          <button id="reset">Reset practice</button>
+        </div>
+      </aside>
+    </main>
+    <dialog id="modal">
+      <button id="close" aria-label="Close dialog">
+        <i data-icon="close"></i>
+      </button>
+      <div id="content"></div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>

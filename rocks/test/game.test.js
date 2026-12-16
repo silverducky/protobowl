@@ -1,0 +1,156 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { bank, grade, normalize, topics, sources } = require('../bank');
+const { Game } = require('../game');
+const a = '00112233',
+  b = '44556677';
+function makeGame(db = { players: {}, rooms: {} }, room = 'practice', id = a) {
+  const g = new Game(db, room);
+  g.join(id);
+  return g;
+}
+function doAction(g, action, value = '', id = a, now = 1000) {
+  g.act(id, { action, serial: g.data.serial, value }, now);
+}
+test('unique prompts, source references, linked photos and answer forms', () => {
+  assert.equal(bank.length, 500);
+  assert.equal(bank.filter((q) => q.category === 'Specimen ID').length, 90);
+  if (process.env.ROCKS_PHOTOS)
+    assert.equal(bank.filter((q) => q.photo).length, 90);
+  assert.equal(
+    new Set(bank.map((q) => normalize(q.question))).size,
+    bank.length,
+  );
+  assert.equal(new Set(bank.map((q) => q.id)).size, bank.length);
+  assert.equal(new Set(bank.map((q) => q.source)).size, 31);
+  for (const q of bank) {
+    assert.ok(sources[q.source]?.name);
+    assert.ok(q.ref && sources[q.source].season);
+    for (const answer of q.variants)
+      assert.ok(grade(q, answer), q.id + ' ' + answer);
+    assert.ok(!grade(q, '') && !grade(q, 'wrong'), q.id);
+  }
+  const find = (k) => bank.find((q) => q.id === k);
+  assert.ok(grade(find('tes-12'), 'CaMg(CO3)2'));
+  assert.ok(!grade(find('tes-12'), 'CaMg(CO3)3'));
+  assert.ok(grade(find('ful-63'), 'DIOIRTE'));
+  assert.ok(!grade(find('ful-63'), 'granite'));
+  assert.ok(!grade(find('int-57'), '9'));
+  assert.ok(!grade(find('solvi-S1.7'), '-3'));
+  assert.ok(grade(find('ric-2'), 'KAlSi3O8'));
+});
+test('exhaust full set with interleaved categories, skips, reloads and saved restarts', () => {
+  let g = makeGame();
+  const seen = new Set();
+  for (let i = 0; i < bank.length; i++) {
+    if (i % 19 === 0) g = makeGame(JSON.parse(JSON.stringify(g.storage)));
+    const category = topics[i % topics.length];
+    doAction(g, 'topic', g.counts()[category] ? category : topics[0]);
+    doAction(g, 'next');
+    assert.equal(g.phase, 'read');
+    assert.ok(!seen.has(g.q.id));
+    seen.add(g.q.id);
+    assert.equal(g.counts()[topics[0]], bank.length - i - 1);
+    if (i % 2) doAction(g, 'skip');
+    else {
+      doAction(g, 'buzz');
+      doAction(g, 'submit', g.q.answer);
+    }
+  }
+  assert.equal(seen.size, bank.length);
+  assert.equal(g.data.scores[a].points, Math.ceil(bank.length / 2) * 10);
+  doAction(g, 'topic', topics[0]);
+  doAction(g, 'next');
+  assert.equal(g.phase, 'result');
+  assert.equal(g.data.serial, bank.length);
+  doAction(g, 'reset', 'confirm');
+  assert.equal(g.counts()[topics[0]], bank.length);
+});
+test('first buzz, rebound, invalid second attempt and stale submit', () => {
+  const g = makeGame();
+  g.join(b);
+  doAction(g, 'next');
+  doAction(g, 'buzz');
+  doAction(g, 'buzz', '', b);
+  assert.equal(g.buzzer, a);
+  doAction(g, 'submit', g.q.answer, b);
+  assert.equal(g.phase, 'answer');
+  doAction(g, 'submit', 'wrong');
+  assert.equal(g.data.scores[a].points, -5);
+  doAction(g, 'buzz');
+  assert.equal(g.phase, 'read');
+  doAction(g, 'buzz', '', b);
+  doAction(g, 'submit', g.q.answer, b);
+  assert.equal(g.data.scores[b].points, 10);
+  assert.equal(g.phase, 'result');
+  doAction(g, 'next');
+  g.act(a, { serial: 1, action: 'skip' }, 1200);
+  assert.equal(g.phase, 'read');
+  assert.equal(g.snapshot(a, 1400).answer, undefined);
+  assert.ok(g.snapshot(a, 1400).prompt.length < g.q.question.length);
+});
+test('pause, timeout, room and personal history, no automatic recycle', () => {
+  const g = makeGame();
+  doAction(g, 'next');
+  doAction(g, 'pause');
+  g.tick(50000);
+  assert.equal(g.phase, 'paused');
+  doAction(g, 'pause', '', a, 51000);
+  doAction(g, 'buzz', '', a, 51100);
+  g.tick(63101);
+  assert.equal(g.phase, 'result');
+  assert.equal(g.data.scores[a].wrong, 1);
+  const h = makeGame(g.storage, 'other');
+  assert.equal(h.counts()[topics[0]], bank.length - 1);
+  doAction(h, 'next');
+  assert.notEqual(h.q.id, g.q.id);
+  h.tick(90000);
+  assert.equal(h.data.history[0].result, 'time');
+  assert.equal(g.counts()[topics[0]], bank.length - 2);
+  g.leave(a);
+  g.join(b);
+  assert.equal(g.counts()[topics[0]], bank.length - 1);
+});
+test('each test filter draws only unused items, with no repeats when filters change', () => {
+  const g = makeGame();
+  const ids = new Set();
+  for (const t of g.snapshot(a).catalog) {
+    doAction(g, 'test', t.id);
+    for (let i = 0; i < t.quantity; i++) {
+      const state = g.snapshot(a);
+      assert.equal(state.remaining, bank.length - ids.size);
+      assert.equal(state.counts[topics[0]], t.quantity - i);
+      const choice = topics.slice(1).find((topic) => state.counts[topic]);
+      doAction(g, 'topic', choice);
+      doAction(g, 'next');
+      assert.equal(g.q.source, t.id);
+      assert.equal(g.q.category, choice);
+      assert.ok(!ids.has(g.q.id));
+      ids.add(g.q.id);
+      doAction(g, 'skip');
+      doAction(g, 'topic', topics[0]);
+    }
+    doAction(g, 'next');
+    assert.equal(g.phase, 'result');
+    doAction(g, 'test', '');
+  }
+  assert.equal(ids.size, bank.length);
+  assert.equal(g.snapshot(a).remaining, 0);
+});
+
+test('room messages stay in memory, cannot change a buzz, and are bounded', () => {
+  const g = makeGame();
+  g.join(b);
+  doAction(g, 'next');
+  doAction(g, 'buzz');
+  doAction(g, 'chat', 'hello', b);
+  assert.equal(g.snapshot(a, 1000).chat[0].value, 'hello');
+  assert.equal(g.buzzer, a);
+  assert.equal(g.snapshot(b, 1000).tenths, 120);
+  for (let i = 0; i < 50; i++) doAction(g, 'chat', 'message ' + i, b);
+  assert.equal(g.chat.length, 30);
+  assert.equal(g.chat[0].value, 'message 49');
+  assert.doesNotMatch(JSON.stringify(g.storage), /message 49/);
+  assert.equal(makeGame(g.storage, 'separate').chat.length, 0);
+});
