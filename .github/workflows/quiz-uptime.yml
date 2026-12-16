@@ -1,0 +1,43 @@
+name: Rocks quiz uptime
+
+on:
+  schedule:
+    # Six minutes apart, away from the top of the hour. Render idles after 15.
+    - cron: '3-59/6 * * * *'
+  workflow_dispatch:
+  push:
+    branches: ['codex/rocks-and-minerals']
+    paths: ['.github/workflows/quiz-uptime.yml']
+
+permissions: {}
+
+concurrency:
+  group: rocks-quiz-uptime
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.repository == 'silverducky/protobowl'
+    runs-on: ubuntu-slim
+    timeout-minutes: 3
+    steps:
+      - name: Check the deployed server and practice page
+        shell: bash
+        run: |
+          set -euo pipefail
+          base='https://scioly-rocks-quiz.onrender.com'
+          get() {
+            curl --fail --silent --show-error --connect-timeout 8 --max-time 35 "$base/$1"
+          }
+          # Render may briefly serve a loading page while starting a cold instance.
+          # Neither endpoint connects to the room stream or consumes a question.
+          for attempt in 1 2 3; do
+            if [[ "$(get healthz)" == 'ok' ]] && page="$(get practice)" &&
+               [[ "$page" == *'<title>Protobowl</title>'* && "$page" == *'id="start"'* ]]; then
+              echo 'The quiz is healthy and the practice page has its Start button.'
+              exit 0
+            fi
+            if [[ "$attempt" != 3 ]]; then sleep 10; fi
+          done
+          echo '::error::The Rocks and Minerals quiz did not pass its availability check.'
+          exit 1
