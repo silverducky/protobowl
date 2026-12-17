@@ -3,19 +3,20 @@ const { bank, byId, grade, topics, sources, available } = require('./bank');
 const { randomInt, createHash } = require('node:crypto');
 const { pack } = require('./progress');
 // Keep the origin of every item explicit in the filter as well as the breadcrumb.
+const collections = ['@tests', '@practice', '@protobowl'];
+function collectionOf(source) {
+  if (source.startsWith('pb')) return '@protobowl';
+  if (source.startsWith('rb')) return '@practice';
+  return '@tests';
+}
 function validSet(id) {
   return (
     typeof id === 'string' &&
-    (id === '' ||
-      id === '@tests' ||
-      id === '@practice' ||
-      Object.hasOwn(sources, id))
+    (id === '' || collections.includes(id) || Object.hasOwn(sources, id))
   );
 }
 function matchesSet(source, filter) {
-  if (filter === '@tests') return !source.startsWith('rb');
-  if (filter === '@practice') return source.startsWith('rb');
-  return !filter || source === filter;
+  return !filter || source === filter || collectionOf(source) === filter;
 }
 function draw(seen, topic, test, history) {
   const pool = available(seen, topic).filter((q) => matchesSet(q.source, test));
@@ -32,7 +33,7 @@ function draw(seen, topic, test, history) {
         (r) =>
           r.accepted[0] === q.accepted[0] ||
           (r.source === q.source &&
-            r.source.startsWith('rb') &&
+            collectionOf(r.source) === '@practice' &&
             (!test || test === '@practice')),
       )
     )
@@ -71,13 +72,14 @@ const catalog = Object.entries(sources)
   .map(([id, s]) => ({
     id,
     name: s.name,
-    practice: id.startsWith('rb'),
+    collection: collectionOf(id),
+    practice: collectionOf(id) === '@practice',
     season: s.season,
     quantity: bank.filter((q) => q.source === id).length,
   }))
   .sort(
     (a, b) =>
-      Number(a.practice) - Number(b.practice) ||
+      collections.indexOf(a.collection) - collections.indexOf(b.collection) ||
       b.season - a.season ||
       a.name.localeCompare(b.name),
   );

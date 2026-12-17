@@ -1,6 +1,14 @@
 # Rocks and Minerals question sources
 
-The Test menu separates 1,118 questions adapted from 44 Science Olympiad tests from 3,882 original practice questions. Pick **All** for the full deck. Every question has one stable ID across rooms and filters. Different questions can use the same material, method or answer.
+The Test menu offers 1,118 questions adapted from 44 Science Olympiad tests, 3,882 original practice questions and 315 archived Protobowl tossups. Pick **All** for the full deck. Every question has one stable ID across rooms and filters. Different questions can use the same material, method or answer.
+
+## Protobowl archive
+
+Select **All Protobowl** for 315 Rocks & Minerals tossups from 201 tournament editions spanning 1997–2016. The questions come from [QANTA](https://pinafore.github.io/qanta-leaderboard/) by Pedro Rodriguez, Shi Feng, Mohit Iyyer, He He and Jordan Boyd-Graber, via the [full dataset mirror](https://huggingface.co/datasets/community-datasets/qanta). Credit for each tossup goes to the tournament listed alongside it. These imported records and their adaptations are available under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+Only records marked `dataset = protobowl` with an original `proto_id` were considered. The selection covers rock and mineral identification, properties, chemistry, resources and geological processes. It excludes unrelated uses of the same names and repeated tossups. The archive is a historical snapshot.
+
+In [the bank](../server/rocks.jsonl), each `pb` record includes the original `proto_id`, `qanta_id`, tournament, year and license. The item label is Q followed by the QANTA ID. Edits include normalizing spacing and punctuation, removing reading cues and power marks, fixing transcription errors, assigning categories and adapting answer lines to automatic grading. Moderator prompts and conditional early answers are omitted. Rockbowl uses its usual scoring for these questions.
 
 ## Scioly tests
 

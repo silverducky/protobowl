@@ -14,7 +14,7 @@ function doAction(g, action, value = '', id = a, now = 1000) {
   g.act(id, { action, serial: g.data.serial, value }, now);
 }
 test('unique prompts, source references, linked photos and answer forms', () => {
-  assert.equal(bank.length, 5000);
+  assert.equal(bank.length, 5315);
   assert.equal(bank.filter((q) => q.category === 'Specimen ID').length, 90);
   if (process.env.ROCKS_PHOTOS)
     assert.equal(bank.filter((q) => q.photo).length, 90);
@@ -105,7 +105,7 @@ test('pause, timeout, room and personal history, no automatic recycle', () => {
   assert.equal(h.counts()[topics[0]], bank.length - 1);
   doAction(h, 'next');
   assert.notEqual(h.q.id, g.q.id);
-  h.tick(90000);
+  h.tick(h.started + h.duration + 1);
   assert.equal(h.data.history[0].result, 'time');
   assert.equal(g.counts()[topics[0]], bank.length - 2);
   g.leave(a);
@@ -212,21 +212,25 @@ test('a host can continue beyond a finished test without resetting the seen list
   assert.equal(g.snapshot(a).remaining, bank.length - small.quantity - 1);
 });
 
-test('tournament and practice collections work separately and share one played list', () => {
+test('Scioly, practice and Protobowl share one played list across filters', () => {
   const g = makeGame();
   let total = bank.length;
-  for (const subset of ['@tests', '@practice', '@tests', '@practice']) {
+  const left = { '@tests': 1118, '@practice': 3882, '@protobowl': 315 };
+  const groups = Object.keys(left);
+  for (const subset of [...groups, ...groups]) {
     doAction(g, 'test', subset);
     const state = g.snapshot(a);
     assert.equal(state.test, subset);
+    assert.equal(state.counts[topics[0]], left[subset]--);
     assert.equal(
       state.counts[topics[0]],
       state.catalog
-        .filter((t) => t.practice === (subset === '@practice'))
+        .filter((t) => t.collection === subset)
         .reduce((n, t) => n + t.left, 0),
     );
     doAction(g, 'next');
     assert.equal(g.q.source.startsWith('rb'), subset === '@practice');
+    assert.equal(g.q.source.startsWith('pb'), subset === '@protobowl');
     doAction(g, 'skip');
     assert.equal(g.snapshot(a).remaining, --total);
   }

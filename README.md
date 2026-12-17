@@ -2,7 +2,7 @@
 
 **[Play online](https://rockbowl.onrender.com/)** · [Practice instructions](rocks/README.md) · [Question bank](server/rocks.jsonl)
 
-This Science Olympiad fork has 5,000 Rocks & Minerals questions. The bank includes 1,118 adaptations from 44 tests and 3,882 original variations in 49 practice sets. The live version includes 90 specimen photos. Choose a test, a practice set or the entire bank. [See the sources](rocks/SOURCES.md).
+This Science Olympiad fork has 5,315 Rocks & Minerals questions. Choose **All Protobowl** in the Test menu to play 315 archived tossups, or select **All** to mix them with 1,118 questions adapted from 44 Scioly tests and 3,882 original variations in 49 practice sets. The live version includes 90 specimen photos. [See the sources](rocks/SOURCES.md).
 
 This fork uses the original Protobowl template, styles, icons and client renderers. The browser tab is titled Rockbowl.
 

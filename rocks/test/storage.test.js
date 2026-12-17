@@ -132,7 +132,7 @@ test('a browser deck survives a free service sleep without server files', async 
   }
 });
 
-test('old 500-question cookies still exclude the original items after expansion', () => {
+test('old 500- and 5,000-question cookies still exclude the original items after expansion', () => {
   const { pack, unpack } = require('../progress');
   const index = require('../bank/order.json');
   const legacy = Buffer.alloc(63);
@@ -140,6 +140,11 @@ test('old 500-question cookies still exclude the original items after expansion'
     legacy[position >> 3] |= 1 << position % 8;
   const original = unpack('strataPlayed=v1_' + legacy.toString('base64url'));
   assert.deepEqual(original, ['isl-S1-A', index[87], index[241], index[499]]);
+  // A player who finished the previous release has exactly the archive left.
+  const complete = Buffer.alloc(5000 / 8, 0xff).toString('base64url');
+  const played = unpack('strataPlayed=v1_' + complete);
+  assert.equal(played.length, 5000);
+  assert.deepEqual(played, index.filter((id) => !id.startsWith('pb')));
   const all = pack(index);
   assert.ok(all.length < 1024);
   assert.deepEqual(unpack('strataPlayed=' + all), index);

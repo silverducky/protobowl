@@ -210,23 +210,30 @@ function settings() {
   categories.val(state.topic);
   const tests = $('.difficulties').empty().append(new Option('All', ''));
   const groups = [
-    { label: 'Scioly tests', id: '@tests', practice: false },
-    { label: 'Practice variations', id: '@practice', practice: true },
+    { label: 'Scioly tests', id: '@tests' },
+    { label: 'Practice variations', id: '@practice' },
+    { label: 'Protobowl', id: '@protobowl' },
   ];
+  // Put the collection filters before the long list of individual tournaments.
+  const menus = [];
   for (const group of groups) {
-    const sets = state.catalog.filter((t) => !!t.practice === group.practice);
+    const sets = state.catalog.filter(
+      (t) =>
+        (t.collection ?? (t.practice ? '@practice' : '@tests')) === group.id,
+    );
     if (!sets.length) continue;
-    const menu = $('<optgroup>').attr('label', group.label).appendTo(tests);
+    const menu = $('<optgroup>').attr('label', group.label);
+    menus.push(menu);
     const remaining = sets.reduce((sum, t) => sum + t.left, 0);
-    menu.append(
+    tests.append(
       new Option('All ' + group.label + ' (' + remaining + ')', group.id),
     );
     for (const t of sets)
       menu.append(
         new Option(
-          (t.practice
+          (group.id === '@practice'
             ? t.name.replace(/^Practice · /, '')
-            : t.season + ' ' + t.name) +
+            : t.season + ' ' + t.name.replace(/^Protobowl · /, '')) +
             ' (' +
             t.left +
             ')',
@@ -234,13 +241,14 @@ function settings() {
         ),
       );
   }
+  for (const menu of menus) tests.append(menu);
   tests
     .val(state.test)
     .attr(
       'title',
       state.test
         ? tests.find(':selected').text()
-        : 'All Scioly tests and practice variations',
+        : 'All Scioly tests, practice variations and Protobowl questions',
     );
   $('.multibuzz').prop('checked', state.multiBuzz);
   $('.allowskip').prop('checked', state.allowSkip);
@@ -476,7 +484,9 @@ function metadata(q) {
   return {
     year: q.source.name.startsWith('Practice · ') ? '' : q.source.season,
     tournament: q.source.name,
-    difficulty: 'SciOly',
+    difficulty: q.source.name.startsWith('Protobowl · ')
+      ? 'Quizbowl'
+      : 'SciOly',
     category: q.category,
     tags: ['Item ' + q.ref],
   };

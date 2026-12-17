@@ -51,3 +51,24 @@ test('offline and live IDs cover exactly the same questions', () => {
     /drive\.google|docs\.google|\/Users\//,
   );
 });
+
+test('archived tossups preserve the source and grade the specific answer', () => {
+  const archive = records.filter((r) => r.sourceId.startsWith('pb'));
+  assert.equal(archive.length, 315);
+  assert.equal(new Set(archive.map((r) => r.proto_id)).size, archive.length);
+  assert.equal(new Set(archive.map((r) => r.qanta_id)).size, archive.length);
+  for (const r of archive) {
+    assert.match(r.proto_id, /^[a-f0-9]{24}$/);
+    assert.equal(r.num, 'Q' + r.qanta_id);
+    assert.match(r.tournament, /^Protobowl · .+/);
+    assert.equal(r.license, 'CC BY-SA 4.0');
+    assert.doesNotMatch(r.question, /[{}<>*]|\s{2}/);
+  }
+  const { grade } = require('../bank');
+  const find = (id) => bank.find((q) => q.ref === 'Q' + id);
+  assert.ok(grade(find(6441), 'hydrothermal metamorphism'));
+  assert.ok(!grade(find(6441), 'metamorphism'));
+  assert.ok(grade(find(7651), 'contact metamorphism'));
+  assert.ok(grade(find(57973), 'diorite'));
+  assert.ok(!grade(find(57973), 'andesite'));
+});
